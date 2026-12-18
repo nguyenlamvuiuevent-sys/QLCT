@@ -3,11 +3,11 @@
  * Google Sheet ID: 193Yk_PXDNL6JD96losv1KEh9DliykeOJSym0XGJDTmY (gid=1090558433)
  *
  * CẤU TRÚC Ô & BẢNG ĐỌC TRỰC TIẾP TRÊN TAB "TỔNG THU CHI":
- * - Tổng thu nhập: Ô C1
- * - Ví tiền:       Ô C2 (fallback B2)
- * - Tổng chi tiêu: Ô O1 (fallback P1)
- * - ANNUAL INCOME (Hàng 5–12, Cột I–M): Tháng, Số tiền (Thu), Target, Đã tiêu (Chi), Tiết kiệm
- * - EXPENSES IN DETAILS / MONTH (Hàng 5–12, Cột O–Y): Tháng, [Tổng Chi], 9 danh mục chi tiết
+ * - Tổng thu nhập: Quét dải A1:F1 (bắt cụm số tiền có ₫/đ, bỏ qua "(2026)"; fallback = tổng Thu H5:L12)
+ * - Ví tiền:       Quét dải A2:F2 (bắt cụm số tiền có ₫/đ, bỏ qua "(2026)")
+ * - Tổng chi tiêu: Quét dải N1:X1 (bắt cụm số tiền có ₫/đ, bỏ qua "(2026)"; fallback = tổng Chi H5:L12)
+ * - ANNUAL INCOME (Hàng 5–12, Cột H–L): H=Tháng, I=Số tiền (Thu), J=Target, K=Đã tiêu (Chi), L=Tiết kiệm
+ * - EXPENSES IN DETAILS / MONTH (Hàng 5–12, Cột N–X; tiêu đề N4:X4): N=Tháng, O=Tổng Chi, P..X=9 danh mục
  * - HUSTLE LIFE (Hàng 5 trở đi, Cột A–F): STT, Tháng, Nghề, Số tiền, Ghi chú, Điểm
  */
 
@@ -75,17 +75,46 @@ function normalizeCategory_(raw) {
   return s;
 }
 
-function readNumericCell_(sheet, primaryA1, fallbackA1) {
-  var v1 = sheet.getRange(primaryA1).getValue();
-  if (v1 !== '' && v1 !== null && v1 !== undefined) {
-    var n1 = parseVndNumber_(v1);
-    if (typeof v1 === 'number' || n1 !== 0) return n1;
+/**
+ * Quét dải ô bị merge bằng getDisplayValues() + getValues() để bắt đúng số tiền có ₫/đ, bỏ qua năm (2026)
+ */
+function readCurrencyFromRange_(sheet, a1Notation, fallbackValue) {
+  var range = sheet.getRange(a1Notation);
+  var displayVals = range.getDisplayValues();
+  var rawVals = range.getValues();
+
+  // Ưu tiên 1: Bắt cụm số tiền kèm ký hiệu ₫ / đ trên chuỗi hiển thị (bỏ hẳn năm dạng (2026))
+  for (var r = 0; r < displayVals.length; r++) {
+    for (var c = 0; c < displayVals[r].length; c++) {
+      var text = String(displayVals[r][c] || '').replace(/\(\s*20\d{2}\s*\)/g, '').trim();
+      if (!text) continue;
+      var currencyMatch = text.match(/(-?\s*\d[\d.,\s]*)\s*[₫đ]/i);
+      if (currencyMatch && currencyMatch[1]) {
+        return parseVndNumber_(currencyMatch[1]);
+      }
+    }
   }
-  if (fallbackA1) {
-    var v2 = sheet.getRange(fallbackA1).getValue();
-    return parseVndNumber_(v2);
+
+  // Ưu tiên 2: Nếu ô lưu dạng số thuần (không chứa năm 2020-2035)
+  for (var r2 = 0; r2 < rawVals.length; r2++) {
+    for (var c2 = 0; c2 < rawVals[r2].length; c2++) {
+      var raw = rawVals[r2][c2];
+      if (typeof raw === 'number' && isFinite(raw) && !(raw >= 2020 && raw <= 2035)) {
+        return raw;
+      }
+    }
   }
-  return 0;
+
+  // Ưu tiên 3: Quét chuỗi số có dấu phân cách nghìn (vd: 596,300 hoặc 32.950.000) sau khi bỏ (2026)
+  for (var r3 = 0; r3 < displayVals.length; r3++) {
+    for (var c3 = 0; c3 < displayVals[r3].length; c3++) {
+      var cleaned = String(displayVals[r3][c3] || '').replace(/\(\s*20\d{2}\s*\)/g, '').trim();
+      var sepMatch = cleaned.match(/-?\d{1,3}(?:[.,]\d{3})+/);
+      if (sepMatch) return parseVndNumber_(sepMatch[0]);
+    }
+  }
+
+  return fallbackValue !== undefined ? fallbackValue : 0;
 }
 
 function findMonthSheet_(ss, monthNum) {
@@ -114,7 +143,7 @@ function formatDateCell_(val, fallbackMonth) {
 
 /**
  * GET ?action=getData
- * Đọc trực tiếp tab "TỔNG THU CHI" (C1, C2, O1, I5:M12, O4:Y12, A5:F) + tab chi tiết nếu có
+ * Đọc trực tiếp tab "TỔNG THU CHI" (A1:F1, A2:F2, N1:X1, H5:L12, N4:X12, A5:F) + tab chi tiết nếu có
  */
 function doGet(e) {
   try {
@@ -124,14 +153,11 @@ function doGet(e) {
       return jsonResponse_({ success: false, ok: false, error: 'Không tìm thấy tab "' + SUMMARY_SHEET_NAME + '".' });
     }
 
-    // 1. Đọc đúng các ô tiêu đề KPI
-    var totalIncomeValue = readNumericCell_(sheet, 'C1', 'B1');
-    var walletValue = readNumericCell_(sheet, 'C2', 'B2');
-    var totalExpenseValue = readNumericCell_(sheet, 'O1', 'P1');
-
-    // 2. Đọc bảng "ANNUAL INCOME" (Hàng 5 -> 12, Cột I -> M: Tháng, Số tiền, Target, Đã tiêu, Tiết kiệm)
-    var annualRows = sheet.getRange('I5:M12').getValues();
+    // 1. Đọc bảng "ANNUAL INCOME" (Hàng 5 -> 12, Cột H -> L: H=Tháng, I=Thu, J=Target, K=Chi, L=Tiết kiệm)
+    var annualRows = sheet.getRange('H5:L12').getValues();
     var monthlySummary = [];
+    var sumIncomeFromTable = 0;
+    var sumExpenseFromTable = 0;
     for (var i = 0; i < annualRows.length; i++) {
       var row = annualRows[i];
       var mNum = parseMonthNum_(row[0], 5 + i);
@@ -141,6 +167,8 @@ function doGet(e) {
       var sav = (row[4] !== '' && row[4] !== null && row[4] !== undefined)
         ? parseVndNumber_(row[4])
         : (inc - exp);
+      sumIncomeFromTable += inc;
+      sumExpenseFromTable += exp;
       monthlySummary.push({
         month: mNum,
         income: inc,
@@ -150,27 +178,31 @@ function doGet(e) {
       });
     }
 
-    // 3. Đọc bảng "EXPENSES IN DETAILS / MONTH" (Hàng 5 -> 12, Cột O -> Y)
-    // Tự khớp tiêu đề ở hàng 4 (hoặc hàng 3) để xử lý chuẩn cả layout O..X (10 cột) và O..Y (11 cột có Tổng Chi)
-    var detailHeaderRow4 = sheet.getRange('O4:Y4').getValues()[0];
-    var detailHeaderRow3 = sheet.getRange('O3:Y3').getValues()[0];
-    var detailRows = sheet.getRange('O5:Y12').getValues();
+    // 2. Đọc các ô KPI hàng 1–2 bị merge bằng getDisplayValues() + regex ₫/đ (bỏ qua năm 2026)
+    var totalIncomeValue = readCurrencyFromRange_(sheet, 'A1:F1', sumIncomeFromTable);
+    if (!totalIncomeValue && sumIncomeFromTable > 0) totalIncomeValue = sumIncomeFromTable;
+
+    var walletValue = readCurrencyFromRange_(sheet, 'A2:F2', 0);
+
+    var totalExpenseValue = readCurrencyFromRange_(sheet, 'N1:X1', sumExpenseFromTable);
+    if (!totalExpenseValue && sumExpenseFromTable > 0) totalExpenseValue = sumExpenseFromTable;
+
+    // 3. Đọc bảng "EXPENSES IN DETAILS / MONTH" (Hàng 5 -> 12, Cột N -> X; tiêu đề ở N4:X4)
+    // Cột N (idx 0)=Tháng, Cột O (idx 1)=TỔNG CHI, Cột P..X (idx 2..10)=9 danh mục
+    var detailHeaderRow4 = sheet.getRange('N4:X4').getValues()[0];
+    var detailRows = sheet.getRange('N5:X12').getValues();
 
     var catColIndex = {};
     for (var colIdx = 0; colIdx < detailHeaderRow4.length; colIdx++) {
       var h4 = normalizeCategory_(detailHeaderRow4[colIdx]);
-      var h3 = normalizeCategory_(detailHeaderRow3[colIdx]);
       if (QLCT_CATEGORIES.indexOf(h4) >= 0) catColIndex[h4] = colIdx;
-      else if (QLCT_CATEGORIES.indexOf(h3) >= 0) catColIndex[h3] = colIdx;
     }
 
-    // Fallback theo vị trí nếu tiêu đề khác tên: kiểm tra cột P có phải "Tổng Chi" không
-    var colPHeader = String(detailHeaderRow4[1] || detailHeaderRow3[1] || '').toLowerCase();
-    var startOffset = (colPHeader.indexOf('tổng') >= 0 || colPHeader.indexOf('total') >= 0) ? 2 : 1;
+    // Fallback chuẩn theo vị trí P..X (offset 2..10)
     for (var ci = 0; ci < QLCT_CATEGORIES.length; ci++) {
       var cname = QLCT_CATEGORIES[ci];
       if (catColIndex[cname] === undefined) {
-        catColIndex[cname] = startOffset + ci;
+        catColIndex[cname] = 2 + ci;
       }
     }
 

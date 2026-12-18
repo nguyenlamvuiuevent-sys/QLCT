@@ -405,7 +405,7 @@
             </svg>
           </span>
         </div>
-        <div id="metricWallet" class="neo-display text-[19px] sm:text-[24px] text-[#131313] font-mono tabular-nums truncate">846.100 ₫</div>
+        <div id="metricWallet" class="neo-display text-[19px] sm:text-[24px] text-[#131313] font-mono tabular-nums truncate">596.300 ₫</div>
       </article>
 
       <!-- KPI 2: Tổng Thu -->
@@ -433,7 +433,7 @@
             </svg>
           </span>
         </div>
-        <div id="metricExpense" class="neo-display text-[19px] sm:text-[24px] text-[#1C46F5] font-mono tabular-nums truncate">41.903.900 ₫</div>
+        <div id="metricExpense" class="neo-display text-[19px] sm:text-[24px] text-[#1C46F5] font-mono tabular-nums truncate">42.153.700 ₫</div>
       </article>
 
       <!-- KPI 4: Trung bình chi/ngày -->
@@ -712,9 +712,9 @@
 
     let activeMonthFilter = 'ALL';
     let isPrivateMode = localStorage.getItem('lv_privacy') === 'true';
-    let walletBalance = 846100;
+    let walletBalance = 596300;
     let sheetTotalIncome = 32950000;
-    let sheetTotalExpense = 41903900;
+    let sheetTotalExpense = 42153700;
     let toastTimer = null;
 
     const CATEGORIES = [
@@ -1528,19 +1528,7 @@
           throw new Error(resData.error || 'API trả về lỗi');
         }
 
-        // 1. Top KPI Cells (C2: wallet, C1: totalIncome, O1: totalExpense)
-        const rawWallet = resData.wallet !== undefined ? resData.wallet : resData.walletBalance;
-        if (rawWallet !== null && rawWallet !== undefined && Number.isFinite(Number(rawWallet))) {
-          walletBalance = Number(rawWallet);
-        }
-        if (resData.totalIncome !== null && resData.totalIncome !== undefined && Number.isFinite(Number(resData.totalIncome))) {
-          sheetTotalIncome = Number(resData.totalIncome);
-        }
-        if (resData.totalExpense !== null && resData.totalExpense !== undefined && Number.isFinite(Number(resData.totalExpense))) {
-          sheetTotalExpense = Number(resData.totalExpense);
-        }
-
-        // 2. ANNUAL INCOME (Months 5..12: [Tháng, Số tiền, Target, Đã tiêu, Tiết kiệm])
+        // 1. ANNUAL INCOME (H5:L12 — Months 5..12: [Tháng, Số tiền, Target, Đã tiêu, Tiết kiệm])
         if (Array.isArray(resData.monthlySummary) && resData.monthlySummary.length > 0) {
           resData.monthlySummary.forEach(item => {
             const mNum = Number(item.month);
@@ -1555,6 +1543,23 @@
             }
           });
         }
+
+        const calcTotalIncome = monthlyMaster.reduce((acc, m) => acc + (Number(m.income) || 0), 0);
+        const calcTotalExpense = monthlyMaster.reduce((acc, m) => acc + (Number(m.expense) || 0), 0);
+
+        // 2. Top KPI Cells (ưu tiên resData.wallet / totalIncome / totalExpense; tự tính từ monthlySummary nếu thiếu)
+        const rawWallet = resData.wallet !== undefined ? resData.wallet : resData.walletBalance;
+        if (rawWallet !== null && rawWallet !== undefined && Number.isFinite(Number(rawWallet))) {
+          walletBalance = Number(rawWallet);
+        }
+        const rawInc = Number(resData.totalIncome);
+        sheetTotalIncome = (resData.totalIncome !== null && resData.totalIncome !== undefined && Number.isFinite(rawInc) && rawInc > 0)
+          ? rawInc
+          : calcTotalIncome;
+        const rawExp = Number(resData.totalExpense);
+        sheetTotalExpense = (resData.totalExpense !== null && resData.totalExpense !== undefined && Number.isFinite(rawExp) && rawExp > 0)
+          ? rawExp
+          : calcTotalExpense;
 
         // 3. EXPENSES IN DETAILS / MONTH (9 exact categories per month)
         if (resData.categoryByMonth && typeof resData.categoryByMonth === 'object') {
