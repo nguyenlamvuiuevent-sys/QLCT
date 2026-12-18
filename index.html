@@ -1,613 +1,1589 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Web Dashboard Tài Chính - TỔNG THU CHI</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] },
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1C46F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="LV QLCT" />
+  <title>LV QLCT — Quản Lý Tài Chính Cá Nhân 2026</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='16' fill='%231C46F5' stroke='%23131313' stroke-width='5'/%3E%3Crect x='14' y='19' width='36' height='26' rx='6' fill='%23D2FF52' stroke='%23131313' stroke-width='4'/%3E%3Cpath d='M36 28 H50 V36 H36 A4 4 0 0 1 36 28 Z' fill='%231C46F5' stroke='%23131313' stroke-width='3.5'/%3E%3Ccircle cx='39.5' cy='32' r='2' fill='%23D2FF52'/%3E%3Cpath d='M20 28 V36 H27' fill='none' stroke='%23131313' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='16' fill='%231C46F5' stroke='%23131313' stroke-width='5'/%3E%3Crect x='14' y='19' width='36' height='26' rx='6' fill='%23D2FF52' stroke='%23131313' stroke-width='4'/%3E%3Cpath d='M36 28 H50 V36 H36 A4 4 0 0 1 36 28 Z' fill='%231C46F5' stroke='%23131313' stroke-width='3.5'/%3E%3Ccircle cx='39.5' cy='32' r='2' fill='%23D2FF52'/%3E%3Cpath d='M20 28 V36 H27' fill='none' stroke='%23131313' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            neo: {
+              ink: '#131313',
+              lime: '#D2FF52',
+              cobalt: '#1C46F5',
+              bg: '#F7F7F7'
             }
+          },
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', '"Be Vietnam Pro"', 'sans-serif'],
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace']
+          }
         }
-    </script>
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <style>
-        body { background-color: #f8fafc; color: #0f172a; font-family: 'Plus Jakarta Sans', sans-serif; }
-        .bento-card {
-            background: #ffffff;
-            border-radius: 28px;
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.03);
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .bento-card:hover { box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.08); }
-        .aura-glow-green { background: radial-gradient(circle at 90% 10%, rgba(190, 242, 100, 0.25) 0%, rgba(255, 255, 255, 0) 50%); }
-        .bento-dark-card {
-            background: linear-gradient(145deg, #064e3b 0%, #022c22 100%);
-            border-radius: 28px;
-            color: #ffffff;
-            box-shadow: 0 15px 35px -5px rgba(6, 78, 59, 0.3);
-        }
-        .btn-lime { background: linear-gradient(135deg, #a3e635 0%, #84cc16 100%); color: #1a2e05; font-weight: 800; transition: all 0.2s ease; box-shadow: 0 8px 20px -6px rgba(132, 204, 22, 0.6); border: none; }
-        .btn-lime:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -6px rgba(132, 204, 22, 0.8); }
-        .btn-soft { background-color: #ffffff; border: 1px solid #e2e8f0; color: #334155; transition: all 0.2s ease; }
-        .btn-soft:hover { background-color: #f1f5f9; border-color: #cbd5e1; }
-        .sticky-table-header th { position: sticky; top: 0; background: #f8fafc; z-index: 10; border-bottom: 2px solid #e2e8f0; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        
-        /* Glassmorphism cho các box thông số nhỏ */
-        .glass-box {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            border-radius: 20px;
-        }
-    </style>
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #131313;
+      --lime: #D2FF52;
+      --cobalt: #1C46F5;
+      --bg: #F7F7F7;
+      --ease-neo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    .neo-display {
+      font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+    }
+
+    .micro-label {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Cobalt Hero architectural grid */
+    .hero-grid {
+      background-color: var(--cobalt);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Crisp Bento Card (zero blurry drop shadow) */
+    .neo-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--ink);
+      border-radius: 22px;
+    }
+
+    /* Mechanical Tactile Press Buttons (44-48px thumb targets) */
+    .neo-btn {
+      min-height: 46px;
+      touch-action: manipulation;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 130ms var(--ease-neo), box-shadow 130ms var(--ease-neo), background-color 160ms ease, color 160ms ease;
+      will-change: transform;
+    }
+    @media (hover: hover) {
+      .neo-btn:not(:disabled):hover {
+        transform: translate(-1px, -1px);
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+    }
+    .neo-btn:not(:disabled):active {
+      transform: translate(2px, 2px) scale(0.98);
+      box-shadow: 0 0 0 var(--ink);
+    }
+    .neo-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+    .neo-btn-sm {
+      min-height: 44px;
+      touch-action: manipulation;
+      transition: transform 120ms var(--ease-neo), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+      will-change: transform;
+    }
+    @media (hover: hover) {
+      .neo-btn-sm:not(:disabled):hover { transform: translate(-1px, -1px); }
+    }
+    .neo-btn-sm:not(:disabled):active { transform: translate(1.5px, 1.5px) scale(0.98); }
+
+    .neo-input {
+      min-height: 48px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--ink);
+      border-radius: 14px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .neo-input:focus {
+      outline: none;
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(28, 70, 245, 0.14);
+    }
+
+    /* Brand Logo Hover */
+    .brand-logo {
+      transition: transform 200ms var(--ease-spring);
+      will-change: transform;
+    }
+    .brand-logo:hover { transform: rotate(-6deg) scale(1.06); }
+
+    /* Spinning Stamp (Desktop accent, pointer-events: none) */
+    @keyframes stampSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-stamp { animation: stampSpin 16s linear infinite; will-change: transform; }
+
+    /* Fast Staggered Reveal (< 0.35s total, never leaves opacity:0) */
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-in {
+      animation: revealUp 240ms var(--ease-neo) both;
+      animation-delay: calc(var(--stagger, 0) * 40ms);
+    }
+
+    /* Crisp Month Switch Swap (12px horizontal slide, 180ms, never stuck at opacity:0) */
+    @keyframes swapIn {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .swap-in { animation: swapIn 180ms var(--ease-neo) both; }
+
+    /* GPU-accelerated scaleX progress bar */
+    .progress-scale {
+      width: 100%;
+      transform-origin: left center;
+      transition: transform 420ms var(--ease-neo);
+      will-change: transform;
+    }
+
+    /* Month Pill Active State */
+    .month-pill-active {
+      background-color: var(--lime) !important;
+      color: var(--ink) !important;
+      border-color: var(--ink) !important;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Bottom Sheet (Mobile) / Crisp Dialog (Desktop) */
+    .neo-backdrop {
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .neo-backdrop.is-open { opacity: 1; }
+    .neo-sheet {
+      transform: translateY(100%);
+      opacity: 1;
+      transition: transform 260ms var(--ease-neo), opacity 180ms ease;
+      will-change: transform, opacity;
+    }
+    .neo-backdrop.is-open .neo-sheet {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    @media (min-width: 640px) {
+      .neo-sheet {
+        transform: scale(0.97) translateY(8px);
+        opacity: 0;
+        transition: transform 200ms var(--ease-neo), opacity 160ms ease;
+      }
+      .neo-backdrop.is-open .neo-sheet {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Spin helper for sync icon */
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+    .is-spinning { animation: spin360 720ms linear infinite; }
+
+    /* Clean scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 999px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .stagger-in { opacity: 1 !important; }
+    }
+  </style>
 </head>
-<body class="p-4 md:p-8">
+<body class="min-h-dvh px-2.5 sm:px-5 pt-2.5 sm:pt-5 pb-[92px] sm:pb-8">
+  <div class="max-w-6xl w-full mx-auto space-y-4 sm:space-y-5">
 
-    <div class="max-w-[1400px] mx-auto space-y-8">
+    <!-- BOLD NEO-EDITORIAL COBALT HERO HEADER -->
+    <header class="hero-grid stagger-in relative rounded-[24px] sm:rounded-[28px] border-[1.5px] border-[#131313] p-4 sm:p-6 text-white" style="--stagger:0">
+      <!-- Spinning Lime Circular Stamp (Desktop only, pointer-events: none) -->
+      <div class="hidden lg:flex pointer-events-none absolute top-4 right-5 w-[78px] h-[78px] items-center justify-center select-none" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="w-full h-full animate-stamp pointer-events-none">
+          <circle cx="50" cy="50" r="46" fill="#D2FF52" stroke="#131313" stroke-width="2.2" />
+          <defs>
+            <path id="qlctStampPath" d="M 50,50 m -34,0 a 34,34 0 1,1 68,0 a 34,34 0 1,1 -68,0" />
+          </defs>
+          <text fill="#131313" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="700" letter-spacing="1.4">
+            <textPath href="#qlctStampPath" startOffset="0%">LV QLCT · 2026 CASHFLOW · SYNC ·</textPath>
+          </text>
+        </svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#131313" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="absolute pointer-events-none">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
 
-        <!-- HEADER -->
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-[32px] border border-slate-200 shadow-sm">
+      <!-- TOP BAR -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 lg:pr-24">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Minimalist LV Wallet Inline SVG Logo -->
+          <div class="brand-logo w-11 h-11 sm:w-12 sm:h-12 shrink-0" title="LV QLCT — Quản Lý Tài Chính 2026">
+            <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo LV QLCT">
+              <rect x="3" y="3" width="58" height="58" rx="16" fill="#D2FF52" stroke="#131313" stroke-width="4.5" />
+              <rect x="14" y="19" width="36" height="26" rx="6" fill="#1C46F5" stroke="#131313" stroke-width="3.8" />
+              <path d="M36 28 H50 V36 H36 A4 4 0 0 1 36 28 Z" fill="#D2FF52" stroke="#131313" stroke-width="3.4" />
+              <circle cx="39.5" cy="32" r="2" fill="#131313" />
+              <path d="M20 28 V36 H27" stroke="#D2FF52" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="neo-display text-[24px] sm:text-[32px] text-white uppercase tracking-tight">LV QLCT</h1>
+              <span id="selectedPeriodText" class="px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold tabular-nums">2026 · ALL</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1 flex-wrap">
+              <span class="micro-label text-white/85">LÂM VŨ · TÀI CHÍNH CÁ NHÂN</span>
+              <span id="syncStatusPill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold tabular-nums">
+                <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-[#D2FF52]"></span>
+                <span id="syncStatusText">SHEET</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION CONTROLS -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onclick="togglePrivacy()"
+            title="Ẩn/Hiện số tiền"
+            aria-label="Ẩn hoặc hiện số tiền"
+            class="neo-btn-sm w-11 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white flex items-center justify-center cursor-pointer"
+          >
+            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onclick="fetchSyncData(false)"
+            title="Đồng bộ Google Sheet"
+            aria-label="Đồng bộ Google Sheet"
+            class="neo-btn-sm inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold cursor-pointer"
+          >
+            <svg id="syncIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span class="hidden sm:inline">Đồng bộ</span>
+          </button>
+
+          <a
+            id="sheetLink"
+            href="https://docs.google.com/spreadsheets/d/193Yk_PXDNL6JD96losv1KEh9DliykeOJSym0XGJDTmY/edit?gid=1090558433#gid=1090558433"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Mở Google Sheet TỔNG THU CHI"
+            aria-label="Mở Google Sheet"
+            class="neo-btn-sm w-11 rounded-full bg-[#131313] hover:bg-black border border-white/25 text-[#D2FF52] flex items-center justify-center"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6"/>
+              <path d="M10 14 21 3"/>
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            </svg>
+          </a>
+
+          <button
+            type="button"
+            onclick="openModal()"
+            title="Thêm giao dịch mới (Phím N)"
+            class="neo-btn inline-flex items-center gap-1.5 px-4 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] text-xs sm:text-sm font-extrabold cursor-pointer"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+            <span>Thêm chi</span>
+            <span class="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#131313] text-[#D2FF52]">N</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- HORIZONTAL MONTH FILTER PILLS (All, T5 -> T12) -->
+      <div class="relative z-10 mt-4 pt-3.5 border-t border-white/15 flex items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
+        <button type="button" onclick="selectMonth('ALL')" id="btnMonthALL"
+          class="month-pill neo-btn-sm px-4 rounded-full border-[1.5px] border-white/30 bg-white/10 text-white font-mono text-xs font-bold shrink-0 cursor-pointer month-pill-active">
+          All
+        </button>
+        <button type="button" onclick="selectMonth(5)" id="btnMonth5"
+          class="month-pill neo-btn-sm px-3.5 rounded-full border-[1.5px] border-white/30 bg-white/10 text-white hover:bg-white/20 font-mono text-xs font-bold shrink-0 cursor-pointer">
+          T5
+        </button>
+        <button type="button" onclick="selectMonth(6)" id="btnMonth6"
+          class="month-pill neo-btn-sm px-3.5 rounded-full border-[1.5px] border-white/30 bg-white/10 text-white hover:bg-white/20 font-mono text-xs font-bold shrink-0 cursor-pointer">
+          T6
+        </button>
+        <button type="button" onclick="selectMonth(7)" id="btnMonth7"
+          class="month-pill neo-btn-sm px-3.5 rounded-full border-[1.5px] border-white/30 bg-white/10 text-white hover:bg-white/20 font-mono text-xs font-bold shrink-0 cursor-pointer">
+          T7
+        </button>
+        <button type="button" onclick="selectMonth(8)" id="btnMonth8"
+          class="month-pill neo-btn-sm px-3.5 rounded-full border-[1.5px] border-white/30 bg-white/10 text-white hover:bg-white/20 font-mono text-xs font-bold shrink-0 cursor-pointer">
+          T8
+        </button>
+        <button type="button" onclick="selectMonth(9)" id="btnMonth9"
+          class="month-pill neo-btn-sm px-3.5 rounded-full border-[1.5px] border-white/30 bg-white/10 text-white hover:bg-white/20 font-mono text-xs font-bold shrink-0 cursor-pointer">
+          T9
+        </button>
+        <button type="button" onclick="selectMonth(10)" id="btnMonth10"
+          class="month-pill neo-btn-sm px-3.5 rounded-full border-[1.5px] border-white/30 bg-white/10 text-white hover:bg-white/20 font-mono text-xs font-bold shrink-0 cursor-pointer">
+          T10
+        </button>
+        <button type="button" onclick="selectMonth(11)" id="btnMonth11"
+          class="month-pill neo-btn-sm px-3.5 rounded-full border-[1.5px] border-white/30 bg-white/10 text-white hover:bg-white/20 font-mono text-xs font-bold shrink-0 cursor-pointer">
+          T11
+        </button>
+        <button type="button" onclick="selectMonth(12)" id="btnMonth12"
+          class="month-pill neo-btn-sm px-3.5 rounded-full border-[1.5px] border-white/30 bg-white/10 text-white hover:bg-white/20 font-mono text-xs font-bold shrink-0 cursor-pointer">
+          T12
+        </button>
+        <span class="hidden lg:inline-flex items-center ml-auto micro-label text-white/75 shrink-0 pl-2">
+          PHÍM TẮT: N · 1–8 · ESC
+        </span>
+      </div>
+    </header>
+
+    <!-- 4 PRIMARY KPI BENTO STRIP -->
+    <section id="section-overview" class="stagger-in grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" style="--stagger:1">
+      <!-- KPI 1: Ví hiện tại -->
+      <article class="neo-card bg-[#D2FF52] p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="micro-label font-bold text-[#131313]">VÍ HIỆN TẠI</span>
+          <span class="w-9 h-9 rounded-xl bg-[#131313] text-[#D2FF52] flex items-center justify-center shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+            </svg>
+          </span>
+        </div>
+        <div id="metricWallet" class="neo-display text-[19px] sm:text-[24px] text-[#131313] font-mono tabular-nums truncate">907.100 ₫</div>
+      </article>
+
+      <!-- KPI 2: Tổng Thu -->
+      <article class="neo-card p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="micro-label font-bold text-[#525252]">TỔNG THU</span>
+          <span class="w-9 h-9 rounded-xl bg-[#1C46F5] text-white border border-[#131313] flex items-center justify-center shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5"/>
+              <path d="m5 12 7-7 7 7"/>
+            </svg>
+          </span>
+        </div>
+        <div id="metricIncome" class="neo-display text-[19px] sm:text-[24px] text-[#131313] font-mono tabular-nums truncate">30.525.000 ₫</div>
+      </article>
+
+      <!-- KPI 3: Tổng Chi -->
+      <article class="neo-card p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="micro-label font-bold text-[#525252]">TỔNG CHI</span>
+          <span class="w-9 h-9 rounded-xl bg-[#131313] text-white flex items-center justify-center shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="m19 12-7 7-7-7"/>
+            </svg>
+          </span>
+        </div>
+        <div id="metricExpense" class="neo-display text-[19px] sm:text-[24px] text-[#1C46F5] font-mono tabular-nums truncate">39.417.900 ₫</div>
+      </article>
+
+      <!-- KPI 4: Trung bình chi/ngày -->
+      <article class="neo-card p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="micro-label font-bold text-[#525252]">TB CHI / NGÀY</span>
+          <span class="w-9 h-9 rounded-xl bg-[#F7F7F7] text-[#131313] border-[1.5px] border-[#131313] flex items-center justify-center shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </span>
+        </div>
+        <div id="metricDailyAvg" class="neo-display text-[18px] sm:text-[22px] text-[#131313] font-mono tabular-nums truncate">0 ₫/ngày</div>
+      </article>
+    </section>
+
+    <!-- MAIN 2-COLUMN BENTO WORKSPACE -->
+    <div id="dashboardBody" class="stagger-in grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start" style="--stagger:2">
+
+      <!-- LEFT ANALYTICS (8 COLS) -->
+      <main class="lg:col-span-8 space-y-4 sm:space-y-5">
+
+        <!-- ROW 1: THU - TARGET - CHI + MONTHLY SNAPSHOT -->
+        <section id="section-trends" class="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
+          <div class="neo-card p-4 sm:p-5 xl:col-span-7 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="micro-label text-[#1C46F5] font-bold">CASHFLOW</span>
+                <h2 class="neo-display text-[18px] text-[#131313] uppercase mt-0.5">Thu · Target · Chi</h2>
+              </div>
+              <div class="flex items-center gap-2.5 micro-label font-bold text-[#131313]">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#D2FF52] border border-[#131313]"></span>Thu</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#1C46F5]"></span>Target</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#131313]"></span>Chi</span>
+              </div>
+            </div>
+            <div class="relative h-60 w-full">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="neo-card p-4 sm:p-5 xl:col-span-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="micro-label text-[#525252] font-bold">T5 → T12</span>
+                <h2 class="neo-display text-[18px] text-[#131313] uppercase mt-0.5">Chi theo tháng</h2>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#F7F7F7] border border-[#131313] micro-label font-bold">8 THÁNG</span>
+            </div>
+            <div id="monthlyScheduleList" class="space-y-2 max-h-60 overflow-y-auto thin-scroll pr-0.5"></div>
+          </div>
+        </section>
+
+        <!-- ROW 2: EXPENSES / MONTH CHART -->
+        <section class="neo-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lime-100 text-lime-800 text-xs font-bold uppercase tracking-wider mb-2">
-                    <i class="fa-solid fa-bolt text-lime-600"></i> LIVE SYNC DASHBOARD
-                </div>
-                <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    Báo Cáo Tài Chính 2026
-                </h1>
-                <p class="text-slate-500 text-sm mt-2 flex items-center gap-2 font-medium">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="sync-status">Đang tải và đồng bộ toàn bộ dữ liệu từ Google Sheets...</span>
-                </p>
+              <span class="micro-label text-[#1C46F5] font-bold">CATEGORY MATRIX</span>
+              <h2 class="neo-display text-[18px] text-[#131313] uppercase mt-0.5">Expenses / Month</h2>
             </div>
-
-            <div class="flex flex-wrap items-center gap-3">
-                <button onclick="fetchAllData()" class="btn-soft px-5 py-3 rounded-2xl text-sm font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-arrows-rotate text-xs" id="refresh-icon"></i> Đồng Bộ
-                </button>
-                <!-- NÚT NHẬP LIỆU MỚI: Link trỏ tới Form của bạn -->
-                <a href="https://docs.google.com/forms/d/1ywSNu9hqY6Tr1n2nxgjOlS553b7UZ2cYG5XdY3pKWuI/viewform" target="_blank" class="btn-lime px-6 py-3 rounded-2xl text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-plus-circle text-lg"></i> Nhập Liệu
-                </a>
-            </div>
-        </header>
-
-        <!-- KHU VỰC THÔNG SỐ TĨNH (TỪ Ô D1, D2) -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
-             <div class="bento-card p-6 flex items-center gap-5 bg-gradient-to-r from-emerald-50 to-white">
-                 <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl shadow-inner">
-                     <i class="fa-solid fa-sack-dollar"></i>
-                 </div>
-                 <div>
-                     <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tổng Thu Nhập (2026)</p>
-                     <h2 class="text-3xl font-extrabold text-slate-900 mt-1" id="static-total-income">Đang tải...</h2>
-                 </div>
-             </div>
-
-             <div class="bento-card p-6 flex items-center gap-5 bg-gradient-to-r from-sky-50 to-white">
-                 <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl shadow-inner">
-                     <i class="fa-solid fa-wallet"></i>
-                 </div>
-                 <div>
-                     <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Số Dư Ví Tiền (2026)</p>
-                     <h2 class="text-3xl font-extrabold text-slate-900 mt-1" id="static-wallet">Đang tải...</h2>
-                 </div>
-             </div>
+            <span id="detailMonthLabel" class="px-2.5 py-1 rounded-full bg-[#131313] text-[#D2FF52] micro-label font-bold tabular-nums">T5 - T12</span>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="categoryMonthlyChart"></canvas>
+          </div>
         </section>
 
-
-        <!-- KHU VỰC BENTO CARDS THÔNG SỐ ĐỘNG -->
-        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            
-            <div class="bento-card aura-glow-green p-7 flex flex-col justify-between lg:col-span-2">
-                <div>
-                    <div class="w-12 h-12 rounded-2xl bg-lime-400/20 border border-lime-400/30 flex items-center justify-center text-lime-900 mb-5">
-                        <i class="fa-solid fa-scale-balanced text-xl"></i>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Số Dư Ròng (Theo Tháng Chọn)</span>
-                    <h3 class="text-3xl lg:text-5xl font-extrabold text-slate-900 mt-2" id="kpi-net-balance">0 ₫</h3>
-                    <p class="text-xs text-slate-500 mt-2 font-medium">Lấy (Tổng Thu Động) trừ đi (Tổng Chi Động)</p>
-                </div>
-                
-                <div class="mt-8 grid grid-cols-2 gap-4">
-                    <div class="glass-box p-4 flex items-center gap-3">
-                         <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
-                             <i class="fa-solid fa-arrow-trend-up"></i>
-                         </div>
-                         <div>
-                             <p class="text-[10px] font-bold text-slate-400 uppercase">Thu Nhập Tương Ứng</p>
-                             <p class="text-lg font-extrabold text-emerald-600" id="kpi-total-income">0 ₫</p>
-                         </div>
-                    </div>
-                    <div class="glass-box p-4 flex items-center gap-3">
-                         <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
-                             <i class="fa-solid fa-arrow-trend-down"></i>
-                         </div>
-                         <div>
-                             <p class="text-[10px] font-bold text-slate-400 uppercase">Chi Tiêu Tương Ứng</p>
-                             <p class="text-lg font-extrabold text-rose-600" id="kpi-total-expense">0 ₫</p>
-                         </div>
-                    </div>
-                </div>
+        <!-- ROW 3: BUDGET PROGRESS (9 DEFAULT CATEGORIES) -->
+        <section id="section-budgets" class="neo-card p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="micro-label text-[#1C46F5] font-bold">9 DANH MỤC</span>
+              <h2 class="neo-display text-[18px] text-[#131313] uppercase mt-0.5">Budget Progress</h2>
             </div>
+            <span id="budgetMonthLabel" class="px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold">Tất Cả</span>
+          </div>
+          <div id="budgetProgressContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+      </main>
 
-            <div class="bento-dark-card p-7 flex flex-col justify-between relative">
-                <div>
-                    <div class="flex justify-between items-start mb-4">
-                        <h3 class="text-base font-bold text-white">Cơ Cấu Chi Tiêu</h3>
-                        <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-lime-400 text-xs">
-                            <i class="fa-solid fa-chart-pie"></i>
-                        </span>
-                    </div>
-                    <div class="h-44 relative flex items-center justify-center w-full mt-2">
-                        <canvas id="doughnutChart"></canvas>
-                    </div>
-                </div>
-                <div class="mt-4 pt-4 border-t border-emerald-800">
-                    <p class="text-xs font-medium text-emerald-200 opacity-80">
-                        Phân bổ tỷ trọng các mục chi tiêu trong tháng.
-                    </p>
-                </div>
+      <!-- RIGHT SIDEBAR ANALYTICS (4 COLS) -->
+      <aside class="lg:col-span-4 space-y-4 sm:space-y-5">
+        <!-- CATEGORY BREAKDOWN DOUGHNUT -->
+        <section class="neo-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="micro-label text-[#525252] font-bold">CƠ CẤU CHI</span>
+              <h2 class="neo-display text-[18px] text-[#131313] uppercase mt-0.5">Breakdown</h2>
             </div>
-
+            <span id="breakdownTotalLabel" class="px-2.5 py-1 rounded-full bg-[#1C46F5] text-white micro-label font-bold tabular-nums">0 ₫</span>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="categoryChart"></canvas>
+          </div>
         </section>
 
-        <!-- KHU VỰC CHARTS & CONTROLS -->
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            <div class="bento-card p-7 lg:col-span-2">
-                <div class="flex justify-between items-center mb-6">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Chi Tiết Từng Mục Chi</h3>
-                        <p class="text-xs text-slate-500 font-medium mt-1">Phân tích chi tiêu cụ thể cho từng hạng mục</p>
-                    </div>
-                    <span class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-chart-column text-indigo-500"></i> Analytics View</span>
-                </div>
-                <div class="h-72 relative w-full">
-                    <canvas id="barChart"></canvas>
-                </div>
+        <!-- DECEMBER 2026 CALENDAR -->
+        <section id="section-calendar" class="neo-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="micro-label text-[#1C46F5] font-bold">LỊCH GIAO DỊCH</span>
+              <h2 class="neo-display text-[18px] text-[#131313] uppercase mt-0.5">12 / 2026</h2>
             </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#D2FF52] border border-[#131313] text-[#131313] micro-label font-bold">
+              <span class="w-2 h-2 rounded-full bg-[#131313]"></span>
+              <span id="calActiveCount" class="tabular-nums">0 NGÀY</span>
+            </span>
+          </div>
 
-            <div class="bento-card p-7 flex flex-col bg-slate-50/50">
-                <h3 class="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2"><i class="fa-solid fa-filter text-slate-400"></i> Bộ Lọc Dữ Liệu</h3>
-                <div class="space-y-5 flex-1">
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                        <label class="text-xs font-bold text-slate-500 uppercase mb-2.5 block">Lọc Chi Tiêu Theo Tháng</label>
-                        <select id="month-filter" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:outline-none focus:border-lime-500 focus:ring-2 focus:ring-lime-200 transition-all cursor-pointer">
-                            <option value="ALL">Hiển thị Tổng Năm</option>
-                        </select>
-                        <p class="text-[11px] text-slate-400 mt-3 font-medium leading-relaxed">
-                            Biểu đồ và bảng số liệu sẽ tự động thay đổi tương ứng với Tháng bạn chọn.
-                        </p>
-                    </div>
-                </div>
+          <div class="grid grid-cols-7 gap-1 text-center micro-label font-bold text-[#525252] pt-1">
+            <span>CN</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span>
+          </div>
+
+          <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5 text-center font-mono text-xs font-bold tabular-nums"></div>
+
+          <!-- Recent Transactions Mini Feed -->
+          <div class="pt-3 border-t border-[#E5E5E5] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="micro-label font-bold text-[#525252]">GẦN ĐÂY</span>
+              <span id="recentTxCount" class="micro-label font-bold text-[#131313] tabular-nums">0 MỤC</span>
             </div>
-
+            <div id="recentTransactionsList" class="space-y-1.5 max-h-48 overflow-y-auto thin-scroll"></div>
+          </div>
         </section>
-
-        <!-- BẢNG DỮ LIỆU CHI TIẾT -->
-        <section class="bento-card p-0">
-            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
-                <h3 class="text-lg font-bold text-slate-900">Bảng Dữ Liệu: EXPENSES IN DETAILS / MONTH</h3>
-            </div>
-            <div class="overflow-x-auto max-h-[600px] relative">
-                <table class="w-full text-left border-collapse min-w-[900px]">
-                    <thead class="sticky-table-header text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
-                        <tr>
-                            <th class="p-5 pl-6 bg-slate-50">Tháng</th>
-                            <th class="p-5 bg-slate-50">Tổng Chi</th>
-                            <th class="p-5 bg-slate-50">Di Chuyển</th>
-                            <th class="p-5 bg-slate-50">Giải Trí</th>
-                            <th class="p-5 bg-slate-50">Mua sắm</th>
-                            <th class="p-5 bg-slate-50">Chạy bộ</th>
-                            <th class="p-5 bg-slate-50">Hóa đơn</th>
-                            <th class="p-5 bg-slate-50">Giáo dục</th>
-                            <th class="p-5 bg-slate-50">Ăn uống</th>
-                            <th class="p-5 bg-slate-50">Sức khỏe & Chăm</th>
-                            <th class="p-5 pr-6 bg-slate-50">Quà tặng</th>
-                        </tr>
-                    </thead>
-                    <tbody id="table-body" class="divide-y divide-slate-100 text-sm font-semibold text-slate-700">
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
+      </aside>
     </div>
 
-    <!-- MAIN CORE LOGIC -->
-    <script>
-        const SHEET_ID = "193Yk_PXDNL6JD96losv1KEh9DliykeOJSym0XGJDTmY";
-        
-        // 1. Quét Bảng EXPENSES (để vẽ biểu đồ + bảng tháng)
-        const URL_EXPENSES_DETAIL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=1090558433`;
-        // 2. Quét Cột Thu (A:D) để lấy thu nhập từng tháng
-        const URL_INCOME = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=1090558433&range=A:D`;
-        // 3. Quét TỔNG THU NHẬP (D1) và VÍ TIỀN (D2) tĩnh
-        const URL_STATIC_INFO = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=1090558433&range=D1:D2`;
+    <footer class="text-center micro-label text-[#525252] py-1">
+      LV QLCT · PERSONAL FINANCE OS 2026 · 2-WAY GOOGLE SHEETS SYNC
+    </footer>
+  </div>
 
-        let expensesData = []; 
-        let incomeData = {};   
-        
-        let barChartInstance = null;
-        let doughnutChartInstance = null;
+  <!-- MOBILE THUMB-FRIENDLY BOTTOM DOCK (< sm) -->
+  <nav aria-label="Điều hướng nhanh" class="sm:hidden fixed inset-x-0 bottom-0 z-30 bg-[#131313] border-t-[1.5px] border-[#131313] px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-2">
+      <button type="button" onclick="scrollToSection('section-overview')"
+        class="min-h-[44px] rounded-xl bg-white/10 text-white flex flex-col items-center justify-center gap-0.5 text-[10px] font-mono font-bold cursor-pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>TỔNG</span>
+      </button>
+      <button type="button" onclick="scrollToSection('section-trends')"
+        class="min-h-[44px] rounded-xl bg-white/10 text-white flex flex-col items-center justify-center gap-0.5 text-[10px] font-mono font-bold cursor-pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        <span>BIỂU ĐỒ</span>
+      </button>
+      <button type="button" onclick="scrollToSection('section-budgets')"
+        class="min-h-[44px] rounded-xl bg-white/10 text-white flex flex-col items-center justify-center gap-0.5 text-[10px] font-mono font-bold cursor-pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>BUDGET</span>
+      </button>
+      <button type="button" onclick="openModal()"
+        class="min-h-[44px] rounded-xl bg-[#D2FF52] text-[#131313] flex flex-col items-center justify-center gap-0.5 text-[10px] font-mono font-extrabold cursor-pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <span>THÊM</span>
+      </button>
+    </div>
+  </nav>
 
-        const formatVND = (amt) => {
-            if(typeof amt === 'string' && amt.includes('₫')) return amt; // Đã format sẵn từ Sheet
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amt || 0);
-        };
+  <!-- MODAL QUICK ADD (Bottom Sheet on Mobile, Crisp Dialog on Desktop) -->
+  <div id="addModal" class="neo-backdrop fixed inset-0 z-50 hidden bg-[#131313]/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="addModalTitle"
+      class="neo-sheet bg-white border-t-[2px] sm:border-[1.5px] border-[#131313] rounded-t-[24px] sm:rounded-[24px] max-w-md w-full p-5 sm:p-6 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </span>
+          <div>
+            <span class="micro-label font-bold text-[#1C46F5]">2-WAY SHEET SYNC</span>
+            <h3 id="addModalTitle" class="neo-display text-[19px] text-[#131313] uppercase">Giao Dịch Mới</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal()" aria-label="Đóng hộp thoại"
+          class="w-10 h-10 rounded-full bg-[#F7F7F7] hover:bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
 
-        async function fetchSecure(url) {
-            const res = await fetch(url);
-            const text = await res.text();
-            const jsonStr = text.substring(text.indexOf('({') + 1, text.lastIndexOf('})') + 1);
-            return JSON.parse(jsonStr);
+      <form id="transactionForm" onsubmit="submitTransaction(event)" class="space-y-3">
+        <div>
+          <label for="formAmount" class="block micro-label font-bold text-[#131313] mb-1">SỐ TIỀN (VNĐ)</label>
+          <input
+            type="number"
+            id="formAmount"
+            min="1000"
+            step="500"
+            required
+            inputmode="numeric"
+            placeholder="Ví dụ: 55000"
+            class="neo-input w-full px-4 py-2.5 font-mono text-lg font-extrabold text-[#1C46F5] tabular-nums"
+          />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="formNote" class="micro-label font-bold text-[#131313]">GHI CHÚ</label>
+            <span id="smartHintBadge" class="hidden px-2 py-0.5 rounded-full bg-[#D2FF52] border border-[#131313] micro-label font-bold text-[#131313]">TỰ GỢI Ý</span>
+          </div>
+          <input
+            type="text"
+            id="formNote"
+            oninput="handleSmartSuggest(this.value)"
+            placeholder="Phở bò, đổ xăng, Shopee, Grab..."
+            class="neo-input w-full px-4 py-2.5 text-sm font-semibold text-[#131313]"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formCategory" class="block micro-label font-bold text-[#131313] mb-1">DANH MỤC</label>
+            <select id="formCategory" class="neo-input w-full px-3.5 py-2 text-xs font-bold text-[#131313] cursor-pointer">
+              <option value="Ăn uống">Ăn uống</option>
+              <option value="Di chuyển">Di chuyển</option>
+              <option value="Giải trí">Giải trí</option>
+              <option value="Chạy bộ">Chạy bộ</option>
+              <option value="Hóa đơn">Hóa đơn</option>
+              <option value="Giáo dục">Giáo dục</option>
+              <option value="Sức khỏe & Chăm sóc">Sức khỏe & Chăm sóc</option>
+              <option value="Mua sắm">Mua sắm</option>
+              <option value="Quà tặng">Quà tặng</option>
+            </select>
+          </div>
+          <div>
+            <label for="formDate" class="block micro-label font-bold text-[#131313] mb-1">NGÀY PHÁT SINH</label>
+            <input type="date" id="formDate" class="neo-input w-full px-3.5 py-2 font-mono text-xs font-bold text-[#131313] tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="formPayment" class="block micro-label font-bold text-[#131313] mb-1">NGUỒN TIỀN</label>
+            <select id="formPayment" class="neo-input w-full px-3.5 py-2 text-xs font-bold text-[#131313] cursor-pointer">
+              <option value="Sacombank">Sacombank</option>
+              <option value="MOMO">MOMO</option>
+              <option value="Tiền mặt">Tiền mặt</option>
+            </select>
+          </div>
+          <div>
+            <label for="formRating" class="block micro-label font-bold text-[#131313] mb-1">ĐÁNH GIÁ</label>
+            <select id="formRating" class="neo-input w-full px-3.5 py-2 text-xs font-bold text-[#131313] cursor-pointer">
+              <option value="Bình Thường">Bình Thường</option>
+              <option value="Cần Thiết">Cần Thiết</option>
+              <option value="Lãng Phí">Lãng Phí</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="submitBtn"
+          class="neo-btn w-full rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] font-extrabold text-sm cursor-pointer mt-2"
+        >
+          Lưu &amp; Đồng Bộ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST BANNER -->
+  <div id="toastBanner" role="status" aria-live="polite"
+    class="fixed bottom-[82px] sm:bottom-5 right-3 sm:right-5 z-50 hidden max-w-[calc(100vw-1.5rem)] sm:max-w-sm rounded-2xl bg-[#131313] text-white px-4 py-3 text-xs font-bold border-[1.5px] border-[#D2FF52] flex items-center gap-2.5">
+    <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-[#D2FF52] shrink-0"></span>
+    <span id="toastMessage">Đã lưu.</span>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTZJhQQnS-n8b1rJdh28TABLJDdRQf-Yy99NZXyEr2ndb8C5L_BUEOEHkWOlbMrM0n/exec";
+    const CACHE_KEY = "lv_qlct_cache_v1";
+
+    let activeMonthFilter = 'ALL';
+    let isPrivateMode = localStorage.getItem('lv_privacy') === 'true';
+    let walletBalance = 907100;
+    let toastTimer = null;
+
+    const CATEGORIES = [
+      "Di chuyển",
+      "Giải trí",
+      "Mua sắm",
+      "Chạy bộ",
+      "Hóa đơn",
+      "Giáo dục",
+      "Ăn uống",
+      "Sức khỏe & Chăm sóc",
+      "Quà tặng"
+    ];
+
+    // Bold Neo-Editorial Chart Palette anchored on #1C46F5, #D2FF52, #131313 + crisp distinguishable accents
+    const CATEGORY_COLORS = [
+      "#1C46F5", // Di chuyển (Cobalt)
+      "#7C3AED", // Giải trí
+      "#E11D48", // Mua sắm
+      "#10B981", // Chạy bộ
+      "#F59E0B", // Hóa đơn
+      "#0284C7", // Giáo dục
+      "#D2FF52", // Ăn uống (Lime)
+      "#131313", // Sức khỏe & Chăm sóc (Ink)
+      "#64748B"  // Quà tặng
+    ];
+
+    const monthlyMaster = [
+      { month: 5,  income: 6000000, target: 7000000, expense: 3182000 },
+      { month: 6,  income: 2300000, target: 5000000, expense: 8102000 },
+      { month: 7,  income: 2475000, target: 5000000, expense: 4464000 },
+      { month: 8,  income: 3325000, target: 5000000, expense: 3293000 },
+      { month: 9,  income: 6850000, target: 7000000, expense: 3461000 },
+      { month: 10, income: 3675000, target: 7000000, expense: 9321000 },
+      { month: 11, income: 5900000, target: 7000000, expense: 5923400 },
+      { month: 12, income: 0,       target: 7000000, expense: 1671500 }
+    ];
+
+    let monthlyDetails = {
+      5:  { "Di chuyển": 250000,  "Giải trí": 0,       "Mua sắm": 0,       "Chạy bộ": 0, "Hóa đơn": 1200000, "Giáo dục": 70000,  "Ăn uống": 1452000, "Sức khỏe & Chăm sóc": 210000,  "Quà tặng": 0 },
+      6:  { "Di chuyển": 140000,  "Giải trí": 2335000, "Mua sắm": 540000,  "Chạy bộ": 0, "Hóa đơn": 2947000, "Giáo dục": 0,      "Ăn uống": 1210000, "Sức khỏe & Chăm sóc": 930000,  "Quà tặng": 200000 },
+      7:  { "Di chuyển": 160000,  "Giải trí": 1694000, "Mua sắm": 0,       "Chạy bộ": 0, "Hóa đơn": 0,       "Giáo dục": 0,      "Ăn uống": 1980000, "Sức khỏe & Chăm sóc": 630000,  "Quà tặng": 0 },
+      8:  { "Di chuyển": 80000,   "Giải trí": 0,       "Mua sắm": 0,       "Chạy bộ": 0, "Hóa đơn": 1257000, "Giáo dục": 0,      "Ăn uống": 1889000, "Sức khỏe & Chăm sóc": 67000,   "Quà tặng": 150000 },
+      9:  { "Di chuyển": 280000,  "Giải trí": 0,       "Mua sắm": 860000,  "Chạy bộ": 0, "Hóa đơn": 0,       "Giáo dục": 0,      "Ăn uống": 1333000, "Sức khỏe & Chăm sóc": 988000,  "Quà tặng": 0 },
+      10: { "Di chuyển": 500000,  "Giải trí": 1090000, "Mua sắm": 5066000, "Chạy bộ": 0, "Hóa đơn": 0,       "Giáo dục": 170000, "Ăn uống": 1295000, "Sức khỏe & Chăm sóc": 1200000, "Quà tặng": 0 },
+      11: { "Di chuyển": 410000,  "Giải trí": 0,       "Mua sắm": 1647000, "Chạy bộ": 0, "Hóa đơn": 0,       "Giáo dục": 0,      "Ăn uống": 3306400, "Sức khỏe & Chăm sóc": 560000,  "Quà tặng": 0 },
+      12: { "Di chuyển": 0,       "Giải trí": 120000,  "Mua sắm": 0,       "Chạy bộ": 0, "Hóa đơn": 0,       "Giáo dục": 0,      "Ăn uống": 839500,  "Sức khỏe & Chăm sóc": 712000,  "Quà tặng": 0 }
+    };
+
+    const defaultCategoryLimits = {
+      "Ăn uống": 2500000,
+      "Di chuyển": 600000,
+      "Giải trí": 1500000,
+      "Mua sắm": 3000000,
+      "Chạy bộ": 1000000,
+      "Hóa đơn": 2000000,
+      "Giáo dục": 1000000,
+      "Sức khỏe & Chăm sóc": 1500000,
+      "Quà tặng": 800000
+    };
+
+    let transactionsData = [
+      { date: "07/12", month: 12, category: "Sức khỏe & Chăm sóc", amount: 712000, payment: "Sacombank", rating: "Cần Thiết", note: "Chăm sóc sức khỏe" },
+      { date: "06/12", month: 12, category: "Ăn uống", amount: 839500, payment: "MOMO", rating: "Bình Thường", note: "Ăn uống tuần 1" },
+      { date: "04/12", month: 12, category: "Giải trí", amount: 120000, payment: "Tiền mặt", rating: "Bình Thường", note: "Giải trí cuối tuần" }
+    ];
+
+    let trendChartInstance = null;
+    let categoryMonthlyChartInstance = null;
+    let categoryChartInstance = null;
+
+    function escHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function saveLocalCache(statusLabel) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          walletBalance,
+          monthlyMaster,
+          monthlyDetails,
+          transactionsData,
+          updatedAt: Date.now(),
+          statusLabel: statusLabel || ''
+        }));
+      } catch (_) {}
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return false;
+        const cached = JSON.parse(raw);
+        if (typeof cached.walletBalance === 'number' && Number.isFinite(cached.walletBalance)) {
+          walletBalance = cached.walletBalance;
         }
-
-        async function fetchAllData() {
-            const refreshIcon = document.getElementById('refresh-icon');
-            if (refreshIcon) refreshIcon.classList.add('fa-spin');
-            
-            const statusEl = document.getElementById('sync-status');
-            statusEl.innerText = "Đang đồng bộ Dữ liệu từ Google Sheets...";
-            statusEl.className = "text-emerald-600 font-bold";
-
-            try {
-                const [expenseJson, incomeJson, staticJson] = await Promise.all([
-                    fetchSecure(URL_EXPENSES_DETAIL),
-                    fetchSecure(URL_INCOME),
-                    fetchSecure(URL_STATIC_INFO)
-                ]);
-
-                // --- 1. ĐỌC THÔNG SỐ TĨNH (TỔNG THU & VÍ TIỀN TỪ Ô D1, D2) ---
-                if (staticJson && staticJson.table && staticJson.table.rows) {
-                    const r1 = staticJson.table.rows[0];
-                    const r2 = staticJson.table.rows[1];
-                    
-                    const tongThuStatic = r1 && r1.c[0] ? (r1.c[0].f || r1.c[0].v) : "0 ₫";
-                    const viTienStatic = r2 && r2.c[0] ? (r2.c[0].f || r2.c[0].v) : "0 ₫";
-
-                    document.getElementById('static-total-income').innerText = typeof tongThuStatic === 'number' ? formatVND(tongThuStatic) : tongThuStatic;
-                    document.getElementById('static-wallet').innerText = typeof viTienStatic === 'number' ? formatVND(viTienStatic) : viTienStatic;
-                }
-
-                // --- 2. ĐỌC THU NHẬP ĐỘNG THEO THÁNG ---
-                incomeData = {};
-                if(incomeJson.table && incomeJson.table.rows) {
-                    incomeJson.table.rows.forEach(row => {
-                         const mVal = row.c[0] ? row.c[0].v : null;
-                         const amtVal = row.c[1] ? row.c[1].v : null; 
-                         if(mVal && !isNaN(parseInt(mVal)) && amtVal) {
-                             let amt = parseInt(String(amtVal).replace(/[^0-9]/g, ''));
-                             if(!isNaN(amt)) {
-                                 const month = parseInt(mVal);
-                                 incomeData[month] = (incomeData[month] || 0) + amt;
-                             }
-                         }
-                    });
-                }
-
-                // --- 3. ĐỌC BẢNG EXPENSES CHI TIẾT ---
-                expensesData = [];
-                const rows = expenseJson.table.rows;
-                
-                let startReading = false;
-                let colMapping = {}; 
-                const targetCols = ['Tháng', 'TỔNG CHI', 'Di Chuyển', 'Giải Trí', 'Mua sắm', 'Chạy bộ', 'Hóa đơn', 'Giáo dục', 'Ăn uống', 'Sức khỏe & Chăm', 'Quà tặng'];
-
-                rows.forEach((row, rowIndex) => {
-                    if(!row || !row.c) return;
-                    
-                    let isHeaderRow = false;
-                    row.c.forEach((cell, index) => {
-                        if(cell && cell.v && typeof cell.v === 'string') {
-                            const v = cell.v.trim();
-                            if (v === 'Tháng' || v === 'TỔNG CHI' || v === 'Di Chuyển') {
-                                isHeaderRow = true;
-                                targetCols.forEach(tCol => {
-                                    if(v.includes(tCol) || tCol.includes(v)) colMapping[tCol] = index;
-                                });
-                            }
-                        }
-                    });
-
-                    if (isHeaderRow) {
-                        startReading = true;
-                        return; 
-                    }
-
-                    if (startReading) {
-                        const monthCellIndex = colMapping['Tháng'];
-                        if (monthCellIndex !== undefined && row.c[monthCellIndex] !== null) {
-                            const monthVal = row.c[monthCellIndex].v;
-                            if (monthVal && !isNaN(parseInt(monthVal))) {
-                                let rowData = { Tháng: parseInt(monthVal) };
-                                
-                                targetCols.forEach(tCol => {
-                                    if(tCol !== 'Tháng') {
-                                        const cIdx = colMapping[tCol];
-                                        if (cIdx !== undefined && row.c[cIdx]) {
-                                            let v = String(row.c[cIdx].v).replace(/[^0-9]/g, '');
-                                            rowData[tCol] = parseInt(v) || 0;
-                                        } else {
-                                            rowData[tCol] = 0;
-                                        }
-                                    }
-                                });
-                                expensesData.push(rowData);
-                            }
-                        }
-                    }
-                });
-
-                // Fallback nếu không khớp Header
-                if (expensesData.length === 0) {
-                     rows.forEach(row => {
-                         if(!row || !row.c) return;
-                         for(let i = 10; i < 20; i++) {
-                             if(row.c[i] && row.c[i].v && !isNaN(parseInt(row.c[i].v))) {
-                                 let m = parseInt(row.c[i].v);
-                                 if (m >= 1 && m <= 12 && row.c[i+1]) { 
-                                     let rowData = {
-                                        Tháng: m,
-                                        'TỔNG CHI': parseInt(String(row.c[i+1]?.v || 0).replace(/[^0-9]/g, '')) || 0,
-                                        'Di Chuyển': parseInt(String(row.c[i+2]?.v || 0).replace(/[^0-9]/g, '')) || 0,
-                                        'Giải Trí': parseInt(String(row.c[i+3]?.v || 0).replace(/[^0-9]/g, '')) || 0,
-                                        'Mua sắm': parseInt(String(row.c[i+4]?.v || 0).replace(/[^0-9]/g, '')) || 0,
-                                        'Chạy bộ': parseInt(String(row.c[i+5]?.v || 0).replace(/[^0-9]/g, '')) || 0,
-                                        'Hóa đơn': parseInt(String(row.c[i+6]?.v || 0).replace(/[^0-9]/g, '')) || 0,
-                                        'Giáo dục': parseInt(String(row.c[i+7]?.v || 0).replace(/[^0-9]/g, '')) || 0,
-                                        'Ăn uống': parseInt(String(row.c[i+8]?.v || 0).replace(/[^0-9]/g, '')) || 0,
-                                        'Sức khỏe & Chăm': parseInt(String(row.c[i+9]?.v || 0).replace(/[^0-9]/g, '')) || 0,
-                                        'Quà tặng': parseInt(String(row.c[i+10]?.v || 0).replace(/[^0-9]/g, '')) || 0
-                                     };
-                                     if(!expensesData.find(e => e.Tháng === m)) expensesData.push(rowData);
-                                     break; 
-                                 }
-                             }
-                         }
-                     });
-                }
-
-                expensesData.sort((a,b) => a.Tháng - b.Tháng);
-
-                populateMonthFilter();
-                applyFilters();
-                
-                statusEl.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i> Đã đồng bộ thành công (Cập nhật 30s/lần)';
-                
-            } catch (error) {
-                console.error("Lỗi đồng bộ JSONP:", error);
-                statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Có lỗi mạng. Đang tự động thử lại...';
-                statusEl.className = "text-rose-600 font-bold";
-            } finally {
-                if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+        if (Array.isArray(cached.monthlyMaster)) {
+          cached.monthlyMaster.forEach(item => {
+            const row = monthlyMaster.find(m => m.month === Number(item.month));
+            if (row) {
+              row.income = Number(item.income) || 0;
+              row.target = Number(item.target) || row.target;
+              row.expense = Number(item.expense) || 0;
             }
+          });
         }
-
-        function populateMonthFilter() {
-            const select = document.getElementById('month-filter');
-            const currentVal = select.value; 
-            select.innerHTML = '<option value="ALL">⭐ Hiển thị Tổng Dữ Liệu Năm</option>';
-            
-            expensesData.forEach(d => {
-                select.innerHTML += `<option value="${d.Tháng}">Dữ liệu Tháng ${d.Tháng}</option>`;
-            });
-            
-            if (expensesData.find(d => d.Tháng === parseInt(currentVal))) {
-                select.value = currentVal;
+        if (cached.monthlyDetails && typeof cached.monthlyDetails === 'object') {
+          Object.keys(cached.monthlyDetails).forEach(mKey => {
+            const mNum = Number(mKey);
+            if (monthlyDetails[mNum]) {
+              monthlyDetails[mNum] = { ...monthlyDetails[mNum], ...cached.monthlyDetails[mKey] };
             }
+          });
         }
-
-        function applyFilters() {
-            const monthVal = document.getElementById('month-filter').value;
-            let dataToShow = [];
-            
-            if (monthVal === 'ALL') {
-                let sumRow = { Tháng: 'Tổng', 'TỔNG CHI': 0, 'Di Chuyển': 0, 'Giải Trí': 0, 'Mua sắm': 0, 'Chạy bộ': 0, 'Hóa đơn': 0, 'Giáo dục': 0, 'Ăn uống': 0, 'Sức khỏe & Chăm': 0, 'Quà tặng': 0 };
-                expensesData.forEach(r => {
-                    Object.keys(sumRow).forEach(k => {
-                        if(k !== 'Tháng') sumRow[k] += r[k];
-                    });
-                });
-                dataToShow = [sumRow];
-            } else {
-                dataToShow = expensesData.filter(r => r.Tháng === parseInt(monthVal));
-            }
-
-            updateKPIAndCharts(dataToShow[0], monthVal);
-            renderTable();
+        if (Array.isArray(cached.transactionsData) && cached.transactionsData.length > 0) {
+          transactionsData = cached.transactionsData;
         }
+        setSyncStatus('CACHE', false);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
 
-        function updateKPIAndCharts(dataRow, monthVal) {
-            if (!dataRow) return;
+    function setSyncStatus(label, isLive) {
+      const txt = document.getElementById('syncStatusText');
+      const dot = document.getElementById('syncDot');
+      if (txt) txt.textContent = label;
+      if (dot) {
+        dot.className = isLive
+          ? 'w-1.5 h-1.5 rounded-full bg-[#D2FF52]'
+          : 'w-1.5 h-1.5 rounded-full bg-white/60';
+      }
+    }
 
-            let totalIncome = 0;
-            if (monthVal === 'ALL') {
-                 totalIncome = Object.values(incomeData).reduce((a,b)=>a+b, 0);
-            } else {
-                 totalIncome = incomeData[monthVal] || 0;
-            }
+    function showToast(message, isWarning = false) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      const dot = document.getElementById('toastDot');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = message;
+      if (dot) dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isWarning ? 'bg-[#1C46F5]' : 'bg-[#D2FF52]'}`;
+      banner.classList.remove('hidden', 'swap-in');
+      void banner.offsetWidth;
+      banner.classList.add('swap-in');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { banner.classList.add('hidden'); }, 3200);
+    }
 
-            let totalExpense = dataRow['TỔNG CHI'];
-            const netBalance = totalIncome - totalExpense;
+    function scrollToSection(sectionId) {
+      const section = document.getElementById(sectionId);
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
-            document.getElementById('kpi-total-income').innerText = formatVND(totalIncome);
-            document.getElementById('kpi-total-expense').innerText = formatVND(totalExpense);
-            
-            const netEl = document.getElementById('kpi-net-balance');
-            netEl.innerText = formatVND(netBalance);
-            netEl.className = `text-3xl lg:text-5xl font-extrabold mt-2 ${netBalance >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+    function formatVND(amt) {
+      if (isPrivateMode) return '•••••• ₫';
+      return new Intl.NumberFormat('vi-VN').format(Math.round(Number(amt) || 0)) + ' ₫';
+    }
 
-            const categories = ['Di Chuyển', 'Giải Trí', 'Mua sắm', 'Chạy bộ', 'Hóa đơn', 'Giáo dục', 'Ăn uống', 'Sức khỏe & Chăm', 'Quà tặng'];
-            const catValues = categories.map(c => dataRow[c]);
-            
-            let validCatMap = {};
-            categories.forEach(c => {
-                if(dataRow[c] > 0) validCatMap[c] = dataRow[c];
-            });
+    function togglePrivacy() {
+      isPrivateMode = !isPrivateMode;
+      try { localStorage.setItem('lv_privacy', String(isPrivateMode)); } catch (_) {}
+      updatePrivacyUI();
+      updateDashboardData();
+      showToast(isPrivateMode ? 'Đã ẩn số tiền.' : 'Đã hiện số tiền.');
+    }
 
-            drawBarChart(categories, catValues, monthVal);
-            drawDoughnutChart(validCatMap);
-        }
+    function updatePrivacyUI() {
+      const eyeIcon = document.getElementById('eyeIcon');
+      if (!eyeIcon) return;
+      if (isPrivateMode) {
+        eyeIcon.innerHTML = `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>`;
+      } else {
+        eyeIcon.innerHTML = `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>`;
+      }
+    }
 
-        // TỐI ƯU HÓA BAR CHART ĐẸP HƠN
-        function drawBarChart(labels, data, monthVal) {
-            const ctx = document.getElementById('barChart').getContext('2d');
-            if (barChartInstance) barChartInstance.destroy();
+    function handleSmartSuggest(text) {
+      const val = String(text || '').toLowerCase();
+      const catSelect = document.getElementById('formCategory');
+      const ratingSelect = document.getElementById('formRating');
+      const badge = document.getElementById('smartHintBadge');
+      let matched = true;
 
-            const titleStr = monthVal === 'ALL' ? 'Tổng Chi Các Hạng Mục Năm 2026' : `Chi Tiết Tháng ${monthVal}`;
+      if (val.match(/cơm|phở|bún|bánh mì|cà phê|cafe|trà|ăn|satra|nhậu|lẩu/)) {
+        catSelect.value = "Ăn uống";
+      } else if (val.match(/xăng|grab|be|gojek|gửi xe|vinfast|vé xe|bảo dưỡng/)) {
+        catSelect.value = "Di chuyển";
+        ratingSelect.value = "Cần Thiết";
+      } else if (val.match(/phim|cgv|cầu lông|game|netflix|spotify|bida/)) {
+        catSelect.value = "Giải trí";
+      } else if (val.match(/chạy|decathlon|marathon|garmin|bib|giày chạy/)) {
+        catSelect.value = "Chạy bộ";
+      } else if (val.match(/điện|nước|internet|sim|hóa đơn|tiền nhà|wifi/)) {
+        catSelect.value = "Hóa đơn";
+        ratingSelect.value = "Cần Thiết";
+      } else if (val.match(/sách|học|lits|anki|khóa học|ielts|toeic/)) {
+        catSelect.value = "Giáo dục";
+      } else if (val.match(/thuốc|khám|gym|cắt tóc|bệnh viện|nha khoa|skincare/)) {
+        catSelect.value = "Sức khỏe & Chăm sóc";
+      } else if (val.match(/shopee|tiktok|lazada|quần áo|mua|áo|quần/)) {
+        catSelect.value = "Mua sắm";
+      } else if (val.match(/hoa|quà|đám cưới|sinh nhật|mừng/)) {
+        catSelect.value = "Quà tặng";
+      } else {
+        matched = false;
+      }
 
-            // Tạo gradient cho cột
-            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-            gradient.addColorStop(0, '#f43f5e'); // Rose-500
-            gradient.addColorStop(1, '#fb7185'); // Rose-400
+      if (badge) badge.classList.toggle('hidden', !matched);
+    }
 
-            barChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{ 
-                        label: titleStr, 
-                        data: data, 
-                        backgroundColor: gradient, 
-                        borderRadius: 8, // Bo tròn đẹp hơn
-                        borderSkipped: false,
-                        barPercentage: 0.6,
-                        hoverBackgroundColor: '#e11d48'
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { 
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                            titleFont: { family: 'Plus Jakarta Sans', size: 13 },
-                            bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
-                            padding: 12,
-                            cornerRadius: 8,
-                            callbacks: { label: (ctx) => ` ${formatVND(ctx.raw)}` }
-                        }
-                    },
-                    scales: {
-                        y: { 
-                            grid: { color: '#f1f5f9', drawBorder: false }, 
-                            ticks: { 
-                                callback: val => val >= 1000000 ? (val / 1000000) + 'Tr' : (val / 1000) + 'K', 
-                                font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
-                                color: '#94a3b8'
-                            } 
-                        },
-                        x: { 
-                            grid: { display: false }, 
-                            ticks: { 
-                                font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
-                                color: '#64748b',
-                                maxRotation: 45,
-                                minRotation: 45
-                            } 
-                        }
-                    },
-                    animation: {
-                        duration: 1000,
-                        easing: 'easeOutQuart'
-                    }
-                }
-            });
-        }
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) {
+        if (e.key === 'Escape') closeModal();
+        return;
+      }
+      if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      } else if (e.key >= '1' && e.key <= '8') {
+        selectMonth(parseInt(e.key, 10) + 4);
+      }
+    });
 
-        // TỐI ƯU HÓA DOUGHNUT CHART
-        function drawDoughnutChart(catMap) {
-            const ctx = document.getElementById('doughnutChart').getContext('2d');
-            if (doughnutChartInstance) doughnutChartInstance.destroy();
-            const labels = Object.keys(catMap);
-            const data = Object.values(catMap);
+    function selectMonth(m) {
+      activeMonthFilter = m;
+      document.querySelectorAll('.month-pill').forEach(btn => {
+        btn.classList.remove('month-pill-active');
+      });
+      const activeBtn = document.getElementById(`btnMonth${m}`);
+      if (activeBtn) {
+        activeBtn.classList.add('month-pill-active');
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
 
-            doughnutChartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: labels.length ? labels : ['Chưa có dữ liệu'],
-                    datasets: [{
-                        data: data.length ? data : [1],
-                        backgroundColor: ['#38bdf8', '#fb7185', '#c084fc', '#facc15', '#4ade80', '#f472b6', '#a78bfa', '#fdba74', '#94a3b8'],
-                        borderWidth: 0,
-                        hoverOffset: 8
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: {
-                        legend: { 
-                            position: 'right', 
-                            labels: { font: { family: 'Plus Jakarta Sans', size: 11, weight: '500' }, color: '#f8fafc', usePointStyle: true, padding: 12 } 
-                        },
-                        tooltip: { 
-                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                            titleColor: '#0f172a',
-                            bodyColor: '#0f172a',
-                            bodyFont: { weight: 'bold' },
-                            borderColor: '#e2e8f0',
-                            borderWidth: 1,
-                            callbacks: { label: (ctx) => data.length ? ` ${formatVND(ctx.raw)}` : ' Trống' } 
-                        }
-                    },
-                    cutout: '72%',
-                    animation: {
-                        animateScale: true,
-                        animateRotate: true
-                    }
-                }
-            });
-        }
+      const label = m === 'ALL' ? 'T5 - T12' : `Tháng ${m}`;
+      document.getElementById('selectedPeriodText').textContent = m === 'ALL' ? '2026 · ALL' : `THÁNG ${m}/2026`;
+      document.getElementById('budgetMonthLabel').textContent = m === 'ALL' ? 'Tất Cả' : label;
+      document.getElementById('detailMonthLabel').textContent = label;
 
-        function renderTable() {
-            const tbody = document.getElementById('table-body');
-            tbody.innerHTML = '';
+      // Crisp 180ms swap without ever locking opacity:0
+      const bodyWrap = document.getElementById('dashboardBody');
+      if (bodyWrap) {
+        bodyWrap.classList.remove('stagger-in', 'swap-in');
+        bodyWrap.style.opacity = '1';
+        void bodyWrap.offsetWidth;
+        bodyWrap.classList.add('swap-in');
+      }
 
-            expensesData.forEach(row => {
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50 transition-colors border-b border-slate-100/60";
-                
-                tr.innerHTML = `
-                    <td class="p-5 pl-6 font-bold text-slate-800">Tháng ${row.Tháng}</td>
-                    <td class="p-5 font-extrabold text-rose-600">${formatVND(row['TỔNG CHI'])}</td>
-                    <td class="p-5 text-slate-600 font-medium">${formatVND(row['Di Chuyển'])}</td>
-                    <td class="p-5 text-slate-600 font-medium">${formatVND(row['Giải Trí'])}</td>
-                    <td class="p-5 text-slate-600 font-medium">${formatVND(row['Mua sắm'])}</td>
-                    <td class="p-5 text-slate-600 font-medium">${formatVND(row['Chạy bộ'])}</td>
-                    <td class="p-5 text-slate-600 font-medium">${formatVND(row['Hóa đơn'])}</td>
-                    <td class="p-5 text-slate-600 font-medium">${formatVND(row['Giáo dục'])}</td>
-                    <td class="p-5 text-slate-600 font-medium">${formatVND(row['Ăn uống'])}</td>
-                    <td class="p-5 text-slate-600 font-medium">${formatVND(row['Sức khỏe & Chăm'])}</td>
-                    <td class="p-5 pr-6 text-slate-600 font-medium">${formatVND(row['Quà tặng'])}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
+      updateDashboardData();
+    }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            fetchAllData();
-            setInterval(fetchAllData, 30000); 
+    function getCategoryTotalsForActiveMonth() {
+      const totals = {};
+      CATEGORIES.forEach(c => { totals[c] = 0; });
+
+      const months = activeMonthFilter === 'ALL'
+        ? Object.keys(monthlyDetails).map(Number)
+        : [Number(activeMonthFilter)];
+
+      months.forEach(m => {
+        const row = monthlyDetails[m] || {};
+        CATEGORIES.forEach(cat => {
+          totals[cat] += Number(row[cat] || 0);
         });
-    </script>
+      });
+
+      return totals;
+    }
+
+    function updateDashboardData() {
+      const filteredSummary = activeMonthFilter === 'ALL'
+        ? monthlyMaster
+        : monthlyMaster.filter(item => item.month === Number(activeMonthFilter));
+
+      const totalInc = filteredSummary.reduce((acc, curr) => acc + (Number(curr.income) || 0), 0);
+      const totalExp = filteredSummary.reduce((acc, curr) => acc + (Number(curr.expense) || 0), 0);
+
+      document.getElementById('metricWallet').textContent = formatVND(walletBalance);
+      document.getElementById('metricIncome').textContent = formatVND(totalInc);
+      document.getElementById('metricExpense').textContent = formatVND(totalExp);
+      document.getElementById('breakdownTotalLabel').textContent = formatVND(totalExp);
+
+      const daysInPeriod = activeMonthFilter === 'ALL' ? 240 : 30;
+      const dailyAvg = Math.round(totalExp / daysInPeriod);
+      document.getElementById('metricDailyAvg').textContent = isPrivateMode
+        ? '•••••• ₫/ngày'
+        : `${new Intl.NumberFormat('vi-VN').format(dailyAvg)} ₫/ngày`;
+
+      renderMonthlySchedule();
+      updateTrendChart();
+      updateCategoryMonthlyChart();
+      updateCategoryChart();
+      renderBudgetProgress();
+      renderRecentTransactions();
+    }
+
+    function renderMonthlySchedule() {
+      const container = document.getElementById('monthlyScheduleList');
+      if (!container) return;
+
+      container.innerHTML = monthlyMaster.map(item => {
+        const isSelected = activeMonthFilter !== 'ALL' && Number(activeMonthFilter) === item.month;
+        const overTarget = item.expense > item.target && item.target > 0;
+        return `
+          <button
+            type="button"
+            onclick="selectMonth(${item.month})"
+            class="neo-btn-sm w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border-[1.5px] text-left cursor-pointer ${
+              isSelected
+                ? 'bg-[#D2FF52] border-[#131313] text-[#131313]'
+                : 'bg-[#F7F7F7] border-[#131313]/20 hover:border-[#131313] hover:bg-white text-[#131313]'
+            }"
+          >
+            <span class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full font-mono text-[11px] font-bold ${
+                isSelected ? 'bg-[#131313] text-[#D2FF52]' : 'bg-white border border-[#131313] text-[#131313]'
+              }">T${item.month}</span>
+              ${overTarget ? `<span class="micro-label font-bold text-[#1C46F5]">VƯỢT</span>` : ''}
+            </span>
+            <span class="font-mono text-xs font-bold tabular-nums ${isSelected ? 'text-[#131313]' : 'text-[#1C46F5]'}">${formatVND(item.expense)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function initCharts() {
+      const trendCanvas = document.getElementById('trendChart');
+      const detailCanvas = document.getElementById('categoryMonthlyChart');
+      const catCanvas = document.getElementById('categoryChart');
+      if (!trendCanvas || !detailCanvas || !catCanvas || typeof Chart === 'undefined') return;
+
+      const monoFont = { family: "'IBM Plex Mono', monospace", size: 10, weight: '600' };
+
+      trendChartInstance = new Chart(trendCanvas.getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#131313',
+              titleFont: monoFont,
+              bodyFont: monoFont,
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${formatVND(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              grid: { color: '#E5E5E5' },
+              border: { display: false },
+              ticks: { color: '#525252', font: monoFont, callback: v => (v / 1000000) + 'tr' }
+            },
+            x: {
+              grid: { display: false },
+              border: { color: '#131313' },
+              ticks: { color: '#131313', font: { ...monoFont, weight: '700' } }
+            }
+          }
+        }
+      });
+
+      categoryMonthlyChartInstance = new Chart(detailCanvas.getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                boxWidth: 10,
+                usePointStyle: true,
+                color: '#131313',
+                font: { family: "'Be Vietnam Pro', sans-serif", size: 11, weight: '700' }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#131313',
+              titleFont: monoFont,
+              bodyFont: monoFont,
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${formatVND(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              grid: { color: '#E5E5E5' },
+              border: { display: false },
+              ticks: { color: '#525252', font: monoFont, callback: v => (v / 1000000) + 'tr' }
+            },
+            x: {
+              grid: { display: false },
+              border: { color: '#131313' },
+              ticks: { color: '#131313', font: { ...monoFont, weight: '700' } }
+            }
+          }
+        }
+      });
+
+      categoryChartInstance = new Chart(catCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: [], datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                boxWidth: 10,
+                usePointStyle: true,
+                color: '#131313',
+                font: { family: "'Be Vietnam Pro', sans-serif", size: 11, weight: '700' }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#131313',
+              titleFont: monoFont,
+              bodyFont: monoFont,
+              callbacks: {
+                label: ctx => `${ctx.label}: ${formatVND(ctx.parsed)}`
+              }
+            }
+          },
+          cutout: '66%'
+        }
+      });
+    }
+
+    function updateTrendChart() {
+      if (!trendChartInstance) return;
+      const dataSet = activeMonthFilter === 'ALL'
+        ? monthlyMaster
+        : monthlyMaster.filter(m => m.month === Number(activeMonthFilter));
+
+      trendChartInstance.data.labels = dataSet.map(d => `T${d.month}`);
+      trendChartInstance.data.datasets = [
+        { label: 'Thu', data: dataSet.map(d => d.income), backgroundColor: '#D2FF52', borderColor: '#131313', borderWidth: 1.5, borderRadius: 6 },
+        { label: 'Target', data: dataSet.map(d => d.target), backgroundColor: '#1C46F5', borderColor: '#131313', borderWidth: 1, borderRadius: 6 },
+        { label: 'Chi', data: dataSet.map(d => d.expense), backgroundColor: '#131313', borderRadius: 6 }
+      ];
+      trendChartInstance.update();
+    }
+
+    function updateCategoryMonthlyChart() {
+      if (!categoryMonthlyChartInstance) return;
+      const months = activeMonthFilter === 'ALL'
+        ? Object.keys(monthlyDetails).map(Number)
+        : [Number(activeMonthFilter)];
+
+      categoryMonthlyChartInstance.data.labels = months.map(m => `T${m}`);
+      categoryMonthlyChartInstance.data.datasets = CATEGORIES.map((cat, idx) => ({
+        label: cat,
+        data: months.map(m => Number((monthlyDetails[m] && monthlyDetails[m][cat]) || 0)),
+        backgroundColor: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
+        borderColor: CATEGORY_COLORS[idx % CATEGORY_COLORS.length] === '#D2FF52' ? '#131313' : 'transparent',
+        borderWidth: CATEGORY_COLORS[idx % CATEGORY_COLORS.length] === '#D2FF52' ? 1 : 0,
+        borderRadius: 5
+      }));
+      categoryMonthlyChartInstance.update();
+    }
+
+    function updateCategoryChart() {
+      if (!categoryChartInstance) return;
+      const totals = getCategoryTotalsForActiveMonth();
+      const entries = CATEGORIES
+        .map((cat, idx) => ({ cat, val: totals[cat], color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length] }))
+        .filter(item => item.val > 0);
+
+      if (entries.length === 0) {
+        categoryChartInstance.data.labels = ["0 ₫"];
+        categoryChartInstance.data.datasets = [{ data: [1], backgroundColor: ["#E5E5E5"] }];
+      } else {
+        categoryChartInstance.data.labels = entries.map(e => e.cat);
+        categoryChartInstance.data.datasets = [{
+          data: entries.map(e => e.val),
+          backgroundColor: entries.map(e => e.color),
+          borderWidth: 2,
+          borderColor: '#FFFFFF'
+        }];
+      }
+      categoryChartInstance.update();
+    }
+
+    function renderBudgetProgress() {
+      const container = document.getElementById('budgetProgressContainer');
+      if (!container) return;
+
+      const spentByCategory = getCategoryTotalsForActiveMonth();
+      container.innerHTML = Object.keys(defaultCategoryLimits).map(cat => {
+        const spent = spentByCategory[cat] || 0;
+        const limit = defaultCategoryLimits[cat];
+        const rawPercent = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+        const ratio = Math.max(0, Math.min(1, spent / limit));
+
+        let barBg = 'bg-[#D2FF52]';
+        let badgeCls = 'bg-[#F7F7F7] text-[#131313] border-[#131313]/30';
+        if (rawPercent >= 90) {
+          barBg = 'bg-[#1C46F5]';
+          badgeCls = 'bg-[#1C46F5] text-white border-[#131313]';
+        } else if (rawPercent >= 75) {
+          barBg = 'bg-[#131313]';
+          badgeCls = 'bg-[#131313] text-[#D2FF52] border-[#131313]';
+        }
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-[#F7F7F7] border-[1.5px] border-[#131313] flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-[#131313] truncate">${escHtml(cat)}</span>
+              <span class="px-2 py-0.5 rounded-full border font-mono text-[10px] font-bold tabular-nums ${badgeCls}">${rawPercent}%</span>
+            </div>
+            <div class="w-full bg-white border border-[#131313] rounded-full h-2.5 overflow-hidden p-[1px]">
+              <div class="h-full rounded-full ${barBg} progress-scale" style="transform: scaleX(${ratio})"></div>
+            </div>
+            <div class="flex justify-between font-mono text-[11px] font-semibold text-[#525252] tabular-nums">
+              <span class="text-[#131313] font-bold">${formatVND(spent)}</span>
+              <span>/ ${formatVND(limit)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function parseDayNumber(rawDate) {
+      const raw = String(rawDate || '').trim();
+      if (!raw) return null;
+      if (raw.includes('/')) {
+        const d = parseInt(raw.split('/')[0], 10);
+        return Number.isFinite(d) ? d : null;
+      }
+      if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+        const d = parseInt(raw.slice(8, 10), 10);
+        return Number.isFinite(d) ? d : null;
+      }
+      const m = raw.match(/\d+/);
+      return m ? parseInt(m[0], 10) : null;
+    }
+
+    function renderCalendarWidget() {
+      const grid = document.getElementById('calendarDaysGrid');
+      if (!grid) return;
+
+      const decTxByDay = {};
+      transactionsData
+        .filter(t => Number(t.month) === 12)
+        .forEach(t => {
+          const day = parseDayNumber(t.date);
+          if (!day || day < 1 || day > 31) return;
+          if (!decTxByDay[day]) decTxByDay[day] = [];
+          decTxByDay[day].push(t);
+        });
+
+      const activeCountEl = document.getElementById('calActiveCount');
+      if (activeCountEl) activeCountEl.textContent = `${Object.keys(decTxByDay).length} NGÀY`;
+
+      // Dec 1, 2026 is Tuesday (index 2 in Sun..Sat grid)
+      const leadingBlanks = 2;
+      const totalDays = 31;
+      const today = new Date();
+      const highlightDay = (today.getFullYear() === 2026 && today.getMonth() === 11) ? today.getDate() : 7;
+
+      let html = '';
+      for (let i = 0; i < leadingBlanks; i++) html += `<span class="h-8"></span>`;
+
+      for (let day = 1; day <= totalDays; day++) {
+        const list = decTxByDay[day] || [];
+        const hasTx = list.length > 0;
+        const isFocusDay = day === highlightDay;
+
+        let cls = 'text-[#525252] bg-[#F7F7F7] border border-transparent hover:border-[#131313]';
+        if (isFocusDay) {
+          cls = 'bg-[#D2FF52] text-[#131313] border-[1.5px] border-[#131313] font-extrabold';
+        } else if (hasTx) {
+          cls = 'bg-[#1C46F5] text-white border-[1.5px] border-[#131313] font-extrabold';
+        }
+
+        const totalDayAmt = list.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        const titleAttr = hasTx ? `${day}/12: ${list.length} giao dịch (${formatVND(totalDayAmt)})` : `${day}/12/2026`;
+        html += `<button type="button" onclick="inspectCalendarDay(${day})" title="${escHtml(titleAttr)}" class="h-8 w-8 mx-auto rounded-xl flex items-center justify-center transition-transform active:scale-95 cursor-pointer ${cls}">${day}</button>`;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function inspectCalendarDay(day) {
+      const list = transactionsData.filter(t => Number(t.month) === 12 && parseDayNumber(t.date) === day);
+      if (!list.length) {
+        showToast(`Ngày ${day}/12 chưa có giao dịch.`);
+        return;
+      }
+      const sum = list.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+      showToast(`${day}/12: ${list.length} giao dịch · ${formatVND(sum)}`);
+    }
+
+    function renderRecentTransactions() {
+      const box = document.getElementById('recentTransactionsList');
+      const cntEl = document.getElementById('recentTxCount');
+      if (!box) return;
+
+      const list = activeMonthFilter === 'ALL'
+        ? transactionsData
+        : transactionsData.filter(t => Number(t.month) === Number(activeMonthFilter));
+
+      if (cntEl) cntEl.textContent = `${list.length} MỤC`;
+
+      if (!list.length) {
+        box.innerHTML = `<p class="micro-label text-[#525252] py-3 text-center">CHƯA CÓ GIAO DỊCH TRONG KỲ NÀY</p>`;
+        return;
+      }
+
+      box.innerHTML = list.slice(0, 8).map(t => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F7F7F7] border border-[#131313]/20 text-xs">
+          <div class="min-w-0">
+            <div class="font-extrabold text-[#131313] truncate">${escHtml(t.note || t.category)}</div>
+            <div class="micro-label text-[#525252] text-[10px]">${escHtml(t.date || '')} · ${escHtml(t.category || '')}</div>
+          </div>
+          <span class="font-mono font-bold text-[#1C46F5] tabular-nums shrink-0">${formatVND(t.amount)}</span>
+        </div>
+      `).join('');
+    }
+
+    function setDefaultModalDate() {
+      const input = document.getElementById('formDate');
+      if (!input) return;
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      input.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function openModal() {
+      const modal = document.getElementById('addModal');
+      if (!modal) return;
+      setDefaultModalDate();
+      document.getElementById('smartHintBadge')?.classList.add('hidden');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => modal.classList.add('is-open'));
+      const amountInput = document.getElementById('formAmount');
+      if (amountInput) setTimeout(() => amountInput.focus(), 100);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('addModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.remove('is-open');
+      setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    async function submitTransaction(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const originalText = btn.textContent;
+      btn.textContent = "Đang đồng bộ...";
+      btn.disabled = true;
+
+      const dateVal = document.getElementById('formDate').value;
+      const now = new Date();
+      let dd = now.getDate();
+      let month = now.getMonth() + 1;
+      if (dateVal && /^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+        const parts = dateVal.split('-');
+        month = parseInt(parts[1], 10) || month;
+        dd = parseInt(parts[2], 10) || dd;
+      }
+
+      const amount = parseInt(document.getElementById('formAmount').value, 10) || 0;
+      if (amount <= 0) {
+        showToast("Vui lòng nhập số tiền hợp lệ.", true);
+        btn.textContent = originalText;
+        btn.disabled = false;
+        return;
+      }
+
+      const category = document.getElementById('formCategory').value;
+      const newTx = {
+        action: 'addTransaction',
+        amount,
+        category,
+        payment: document.getElementById('formPayment').value,
+        rating: document.getElementById('formRating').value,
+        note: document.getElementById('formNote').value.trim(),
+        date: `${String(dd).padStart(2, '0')}/${String(month).padStart(2, '0')}`,
+        month
+      };
+
+      // Update local state immediately for snappy UX
+      if (monthlyDetails[month] && category in monthlyDetails[month]) {
+        monthlyDetails[month][category] += amount;
+      }
+      const mRow = monthlyMaster.find(m => m.month === month);
+      if (mRow) mRow.expense += amount;
+      walletBalance = Math.max(0, walletBalance - amount);
+      transactionsData.unshift(newTx);
+
+      renderCalendarWidget();
+      updateDashboardData();
+      saveLocalCache('LOCAL');
+
+      let synced = false;
+      let syncNote = '';
+      try {
+        // Use text/plain to avoid CORS preflight with Google Apps Script and read JSON response
+        const resp = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(newTx)
+        });
+        if (resp.ok) {
+          const data = await resp.json().catch(() => ({ ok: true }));
+          if (data && data.ok === false) {
+            syncNote = data.error || 'Apps Script báo lỗi ghi.';
+          } else {
+            synced = true;
+          }
+        } else {
+          syncNote = `HTTP ${resp.status}`;
+        }
+      } catch (_) {
+        // Fallback no-cors for legacy Apps Script deployments without CORS response headers
+        if (navigator.onLine) {
+          try {
+            await fetch(SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(newTx)
+            });
+            synced = true;
+          } catch (err2) {
+            syncNote = 'Không thể kết nối Google Sheet.';
+          }
+        } else {
+          syncNote = 'Đang ngoại tuyến — đã lưu tạm cục bộ.';
+        }
+      }
+
+      closeModal();
+      document.getElementById('transactionForm').reset();
+      btn.textContent = originalText;
+      btn.disabled = false;
+
+      if (synced) {
+        const hhmm = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus(`SHEET · ${hhmm}`, true);
+        saveLocalCache('SHEET');
+        showToast(`Đã lưu & đồng bộ ${formatVND(amount)} (${category}).`);
+      } else {
+        setSyncStatus('CACHE · LOCAL', false);
+        showToast(`Đã lưu trên máy · ${syncNote || 'Chưa đồng bộ Sheet'}`, true);
+      }
+    }
+
+    async function fetchSyncData(silent = false) {
+      const syncIcon = document.getElementById('syncIcon');
+      if (syncIcon) syncIcon.classList.add('is-spinning');
+
+      try {
+        const response = await fetch(`${SCRIPT_URL}?action=getData&_t=${Date.now()}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const resData = await response.json();
+
+        if (typeof resData.walletBalance === 'number' && Number.isFinite(resData.walletBalance)) {
+          walletBalance = resData.walletBalance;
+        }
+
+        if (Array.isArray(resData.monthlySummary) && resData.monthlySummary.length > 0) {
+          resData.monthlySummary.forEach(item => {
+            const targetRow = monthlyMaster.find(m => m.month === Number(item.month));
+            if (targetRow) {
+              targetRow.income = Number(item.income) || 0;
+              targetRow.target = Number(item.target) || targetRow.target;
+              targetRow.expense = Number(item.expense) || 0;
+            }
+          });
+        }
+
+        if (resData.categoryByMonth && typeof resData.categoryByMonth === 'object') {
+          Object.keys(resData.categoryByMonth).forEach(mKey => {
+            const mNum = Number(mKey);
+            if (monthlyDetails[mNum]) {
+              monthlyDetails[mNum] = {
+                ...monthlyDetails[mNum],
+                ...resData.categoryByMonth[mKey]
+              };
+            }
+          });
+        }
+
+        if (Array.isArray(resData.transactions) && resData.transactions.length > 0) {
+          transactionsData = resData.transactions.map(t => ({
+            ...t,
+            month: parseInt(t.month, 10) || 12,
+            amount: parseInt(t.amount, 10) || 0
+          }));
+        }
+
+        const hhmm = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus(`SHEET · ${hhmm}`, true);
+        saveLocalCache('SHEET');
+        renderCalendarWidget();
+        updateDashboardData();
+        if (!silent) showToast("Đã đồng bộ dữ liệu từ Google Sheet.");
+      } catch (err) {
+        setSyncStatus('CACHE · LOCAL', false);
+        if (!silent) showToast("Đang dùng dữ liệu bộ nhớ đệm (chưa kết nối Sheet).", true);
+      } finally {
+        setTimeout(() => {
+          if (syncIcon) syncIcon.classList.remove('is-spinning');
+        }, 550);
+      }
+    }
+
+    // Upgrade apple-touch-icon to crisp 180x180 PNG for iOS Add-to-Home-Screen
+    function upgradeAppleTouchIcon() {
+      try {
+        const link = document.getElementById('apple-touch-icon-link');
+        if (!link || !link.href || !link.href.startsWith('data:image/svg+xml')) return;
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 180; c.height = 180;
+            const ctx = c.getContext('2d');
+            if (!ctx) return;
+            ctx.drawImage(img, 0, 0, 180, 180);
+            link.href = c.toDataURL('image/png');
+          } catch (_) {}
+        };
+        img.src = link.href;
+      } catch (_) {}
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('addModal').addEventListener('click', (e) => {
+      if (e.target.id === 'addModal') closeModal();
+    });
+
+    // Clean up stagger-in right after initial reveal so elements never risk opacity lock
+    setTimeout(() => {
+      document.querySelectorAll('.stagger-in').forEach(el => el.classList.remove('stagger-in'));
+    }, 450);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      upgradeAppleTouchIcon();
+      loadLocalCache();
+      updatePrivacyUI();
+      initCharts();
+      renderCalendarWidget();
+      updateDashboardData();
+      fetchSyncData(true);
+      setInterval(() => fetchSyncData(true), 60000);
+    });
+  </script>
 </body>
 </html>
