@@ -405,7 +405,7 @@
             </svg>
           </span>
         </div>
-        <div id="metricWallet" class="neo-display text-[19px] sm:text-[24px] text-[#131313] font-mono tabular-nums truncate">907.100 ₫</div>
+        <div id="metricWallet" class="neo-display text-[19px] sm:text-[24px] text-[#131313] font-mono tabular-nums truncate">846.100 ₫</div>
       </article>
 
       <!-- KPI 2: Tổng Thu -->
@@ -419,7 +419,7 @@
             </svg>
           </span>
         </div>
-        <div id="metricIncome" class="neo-display text-[19px] sm:text-[24px] text-[#131313] font-mono tabular-nums truncate">30.525.000 ₫</div>
+        <div id="metricIncome" class="neo-display text-[19px] sm:text-[24px] text-[#131313] font-mono tabular-nums truncate">32.950.000 ₫</div>
       </article>
 
       <!-- KPI 3: Tổng Chi -->
@@ -433,7 +433,7 @@
             </svg>
           </span>
         </div>
-        <div id="metricExpense" class="neo-display text-[19px] sm:text-[24px] text-[#1C46F5] font-mono tabular-nums truncate">39.417.900 ₫</div>
+        <div id="metricExpense" class="neo-display text-[19px] sm:text-[24px] text-[#1C46F5] font-mono tabular-nums truncate">41.903.900 ₫</div>
       </article>
 
       <!-- KPI 4: Trung bình chi/ngày -->
@@ -708,11 +708,13 @@
   <!-- APPLICATION LOGIC -->
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTZJhQQnS-n8b1rJdh28TABLJDdRQf-Yy99NZXyEr2ndb8C5L_BUEOEHkWOlbMrM0n/exec";
-    const CACHE_KEY = "lv_qlct_cache_v1";
+    const CACHE_KEY = "qlct_sheet_cache_v1";
 
     let activeMonthFilter = 'ALL';
     let isPrivateMode = localStorage.getItem('lv_privacy') === 'true';
-    let walletBalance = 907100;
+    let walletBalance = 846100;
+    let sheetTotalIncome = 32950000;
+    let sheetTotalExpense = 41903900;
     let toastTimer = null;
 
     const CATEGORIES = [
@@ -741,14 +743,14 @@
     ];
 
     const monthlyMaster = [
-      { month: 5,  income: 6000000, target: 7000000, expense: 3182000 },
-      { month: 6,  income: 2300000, target: 5000000, expense: 8102000 },
-      { month: 7,  income: 2475000, target: 5000000, expense: 4464000 },
-      { month: 8,  income: 3325000, target: 5000000, expense: 3293000 },
-      { month: 9,  income: 6850000, target: 7000000, expense: 3461000 },
-      { month: 10, income: 3675000, target: 7000000, expense: 9321000 },
-      { month: 11, income: 5900000, target: 7000000, expense: 5923400 },
-      { month: 12, income: 0,       target: 7000000, expense: 1671500 }
+      { month: 5,  income: 6000000, target: 7000000, expense: 3182000, savings: 2818000 },
+      { month: 6,  income: 2300000, target: 5000000, expense: 8102000, savings: -5802000 },
+      { month: 7,  income: 2475000, target: 5000000, expense: 4464000, savings: -1989000 },
+      { month: 8,  income: 3325000, target: 5000000, expense: 3293000, savings: 32000 },
+      { month: 9,  income: 6850000, target: 7000000, expense: 3461000, savings: 3389000 },
+      { month: 10, income: 3675000, target: 7000000, expense: 9321000, savings: -5646000 },
+      { month: 11, income: 5900000, target: 7000000, expense: 5923400, savings: -23400 },
+      { month: 12, income: 0,       target: 7000000, expense: 1671500, savings: -1671500 }
     ];
 
     let monthlyDetails = {
@@ -796,10 +798,12 @@
     function saveLocalCache(statusLabel) {
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({
-          walletBalance,
-          monthlyMaster,
-          monthlyDetails,
-          transactionsData,
+          wallet: walletBalance,
+          totalIncome: sheetTotalIncome,
+          totalExpense: sheetTotalExpense,
+          monthlySummary: monthlyMaster,
+          categoryByMonth: monthlyDetails,
+          transactions: transactionsData,
           updatedAt: Date.now(),
           statusLabel: statusLabel || ''
         }));
@@ -811,29 +815,38 @@
         const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return false;
         const cached = JSON.parse(raw);
-        if (typeof cached.walletBalance === 'number' && Number.isFinite(cached.walletBalance)) {
-          walletBalance = cached.walletBalance;
+        const w = cached.wallet ?? cached.walletBalance;
+        if (typeof w === 'number' && Number.isFinite(w)) walletBalance = w;
+        if (typeof cached.totalIncome === 'number' && Number.isFinite(cached.totalIncome)) {
+          sheetTotalIncome = cached.totalIncome;
         }
-        if (Array.isArray(cached.monthlyMaster)) {
-          cached.monthlyMaster.forEach(item => {
+        if (typeof cached.totalExpense === 'number' && Number.isFinite(cached.totalExpense)) {
+          sheetTotalExpense = cached.totalExpense;
+        }
+        const summaryArr = cached.monthlySummary || cached.monthlyMaster;
+        if (Array.isArray(summaryArr)) {
+          summaryArr.forEach(item => {
             const row = monthlyMaster.find(m => m.month === Number(item.month));
             if (row) {
               row.income = Number(item.income) || 0;
               row.target = Number(item.target) || row.target;
               row.expense = Number(item.expense) || 0;
+              row.savings = item.savings !== undefined ? Number(item.savings) || 0 : (row.income - row.expense);
             }
           });
         }
-        if (cached.monthlyDetails && typeof cached.monthlyDetails === 'object') {
-          Object.keys(cached.monthlyDetails).forEach(mKey => {
+        const catMap = cached.categoryByMonth || cached.monthlyDetails;
+        if (catMap && typeof catMap === 'object') {
+          Object.keys(catMap).forEach(mKey => {
             const mNum = Number(mKey);
             if (monthlyDetails[mNum]) {
-              monthlyDetails[mNum] = { ...monthlyDetails[mNum], ...cached.monthlyDetails[mKey] };
+              monthlyDetails[mNum] = { ...monthlyDetails[mNum], ...catMap[mKey] };
             }
           });
         }
-        if (Array.isArray(cached.transactionsData) && cached.transactionsData.length > 0) {
-          transactionsData = cached.transactionsData;
+        const txArr = cached.transactions || cached.transactionsData;
+        if (Array.isArray(txArr) && txArr.length > 0) {
+          transactionsData = txArr;
         }
         setSyncStatus('CACHE', false);
         return true;
@@ -997,13 +1010,21 @@
         ? monthlyMaster
         : monthlyMaster.filter(item => item.month === Number(activeMonthFilter));
 
-      const totalInc = filteredSummary.reduce((acc, curr) => acc + (Number(curr.income) || 0), 0);
-      const totalExp = filteredSummary.reduce((acc, curr) => acc + (Number(curr.expense) || 0), 0);
+      const sumInc = filteredSummary.reduce((acc, curr) => acc + (Number(curr.income) || 0), 0);
+      const sumExp = filteredSummary.reduce((acc, curr) => acc + (Number(curr.expense) || 0), 0);
+
+      // When viewing ALL, prefer exact top-cell KPIs from TỔNG THU CHI (C1 / O1), fallback to monthly sum
+      const totalInc = (activeMonthFilter === 'ALL' && Number.isFinite(sheetTotalIncome) && sheetTotalIncome > 0)
+        ? sheetTotalIncome
+        : sumInc;
+      const totalExp = (activeMonthFilter === 'ALL' && Number.isFinite(sheetTotalExpense) && sheetTotalExpense > 0)
+        ? sheetTotalExpense
+        : sumExp;
 
       document.getElementById('metricWallet').textContent = formatVND(walletBalance);
       document.getElementById('metricIncome').textContent = formatVND(totalInc);
       document.getElementById('metricExpense').textContent = formatVND(totalExp);
-      document.getElementById('breakdownTotalLabel').textContent = formatVND(totalExp);
+      document.getElementById('breakdownTotalLabel').textContent = formatVND(sumExp > 0 ? sumExp : totalExp);
 
       const daysInPeriod = activeMonthFilter === 'ALL' ? 240 : 30;
       const dailyAvg = Math.round(totalExp / daysInPeriod);
@@ -1341,15 +1362,21 @@
         return;
       }
 
-      box.innerHTML = list.slice(0, 8).map(t => `
+      box.innerHTML = list.slice(0, 8).map(t => {
+        const isIncome = t.type === 'income';
+        const title = t.note || t.job || t.category || 'Giao dịch';
+        const subLeft = t.date || (t.month ? `T${t.month}` : '');
+        const subRight = t.job || t.category || '';
+        const amtCls = isIncome ? 'text-[#131313] bg-[#D2FF52] px-2 py-0.5 rounded-full border border-[#131313]' : 'text-[#1C46F5]';
+        return `
         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F7F7F7] border border-[#131313]/20 text-xs">
           <div class="min-w-0">
-            <div class="font-extrabold text-[#131313] truncate">${escHtml(t.note || t.category)}</div>
-            <div class="micro-label text-[#525252] text-[10px]">${escHtml(t.date || '')} · ${escHtml(t.category || '')}</div>
+            <div class="font-extrabold text-[#131313] truncate">${escHtml(title)}</div>
+            <div class="micro-label text-[#525252] text-[10px]">${escHtml(subLeft)}${subRight ? ' · ' + escHtml(subRight) : ''}</div>
           </div>
-          <span class="font-mono font-bold text-[#1C46F5] tabular-nums shrink-0">${formatVND(t.amount)}</span>
-        </div>
-      `).join('');
+          <span class="font-mono font-bold tabular-nums shrink-0 ${amtCls}">${isIncome ? '+' : ''}${formatVND(t.amount)}</span>
+        </div>`;
+      }).join('');
     }
 
     function setDefaultModalDate() {
@@ -1422,7 +1449,11 @@
         monthlyDetails[month][category] += amount;
       }
       const mRow = monthlyMaster.find(m => m.month === month);
-      if (mRow) mRow.expense += amount;
+      if (mRow) {
+        mRow.expense += amount;
+        mRow.savings = mRow.income - mRow.expense;
+      }
+      sheetTotalExpense = (Number(sheetTotalExpense) || 0) + amount;
       walletBalance = Math.max(0, walletBalance - amount);
       transactionsData.unshift(newTx);
 
@@ -1440,8 +1471,8 @@
           body: JSON.stringify(newTx)
         });
         if (resp.ok) {
-          const data = await resp.json().catch(() => ({ ok: true }));
-          if (data && data.ok === false) {
+          const data = await resp.json().catch(() => ({ success: true }));
+          if (data && (data.success === false || data.ok === false)) {
             syncNote = data.error || 'Apps Script báo lỗi ghi.';
           } else {
             synced = true;
@@ -1478,6 +1509,7 @@
         setSyncStatus(`SHEET · ${hhmm}`, true);
         saveLocalCache('SHEET');
         showToast(`Đã lưu & đồng bộ ${formatVND(amount)} (${category}).`);
+        setTimeout(() => fetchSyncData(true), 1200);
       } else {
         setSyncStatus('CACHE · LOCAL', false);
         showToast(`Đã lưu trên máy · ${syncNote || 'Chưa đồng bộ Sheet'}`, true);
@@ -1489,42 +1521,62 @@
       if (syncIcon) syncIcon.classList.add('is-spinning');
 
       try {
-        const response = await fetch(`${SCRIPT_URL}?action=getData&_t=${Date.now()}`);
+        const response = await fetch(`${SCRIPT_URL}?action=getData&_t=${Date.now()}`, { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const resData = await response.json();
-
-        if (typeof resData.walletBalance === 'number' && Number.isFinite(resData.walletBalance)) {
-          walletBalance = resData.walletBalance;
+        if (resData && (resData.success === false || resData.ok === false)) {
+          throw new Error(resData.error || 'API trả về lỗi');
         }
 
+        // 1. Top KPI Cells (C2: wallet, C1: totalIncome, O1: totalExpense)
+        const rawWallet = resData.wallet !== undefined ? resData.wallet : resData.walletBalance;
+        if (rawWallet !== null && rawWallet !== undefined && Number.isFinite(Number(rawWallet))) {
+          walletBalance = Number(rawWallet);
+        }
+        if (resData.totalIncome !== null && resData.totalIncome !== undefined && Number.isFinite(Number(resData.totalIncome))) {
+          sheetTotalIncome = Number(resData.totalIncome);
+        }
+        if (resData.totalExpense !== null && resData.totalExpense !== undefined && Number.isFinite(Number(resData.totalExpense))) {
+          sheetTotalExpense = Number(resData.totalExpense);
+        }
+
+        // 2. ANNUAL INCOME (Months 5..12: [Tháng, Số tiền, Target, Đã tiêu, Tiết kiệm])
         if (Array.isArray(resData.monthlySummary) && resData.monthlySummary.length > 0) {
           resData.monthlySummary.forEach(item => {
-            const targetRow = monthlyMaster.find(m => m.month === Number(item.month));
+            const mNum = Number(item.month);
+            const targetRow = monthlyMaster.find(m => m.month === mNum);
             if (targetRow) {
               targetRow.income = Number(item.income) || 0;
               targetRow.target = Number(item.target) || targetRow.target;
               targetRow.expense = Number(item.expense) || 0;
+              targetRow.savings = item.savings !== undefined
+                ? Number(item.savings) || 0
+                : (targetRow.income - targetRow.expense);
             }
           });
         }
 
+        // 3. EXPENSES IN DETAILS / MONTH (9 exact categories per month)
         if (resData.categoryByMonth && typeof resData.categoryByMonth === 'object') {
           Object.keys(resData.categoryByMonth).forEach(mKey => {
             const mNum = Number(mKey);
-            if (monthlyDetails[mNum]) {
-              monthlyDetails[mNum] = {
-                ...monthlyDetails[mNum],
-                ...resData.categoryByMonth[mKey]
-              };
+            if (monthlyDetails[mNum] && resData.categoryByMonth[mKey]) {
+              const incoming = resData.categoryByMonth[mKey];
+              CATEGORIES.forEach(cat => {
+                if (incoming[cat] !== undefined) {
+                  monthlyDetails[mNum][cat] = Number(incoming[cat]) || 0;
+                }
+              });
             }
           });
         }
 
+        // 4. HUSTLE LIFE + Detail Transactions
         if (Array.isArray(resData.transactions) && resData.transactions.length > 0) {
           transactionsData = resData.transactions.map(t => ({
             ...t,
             month: parseInt(t.month, 10) || 12,
-            amount: parseInt(t.amount, 10) || 0
+            amount: Number(t.amount) || 0
           }));
         }
 
@@ -1533,7 +1585,7 @@
         saveLocalCache('SHEET');
         renderCalendarWidget();
         updateDashboardData();
-        if (!silent) showToast("Đã đồng bộ dữ liệu từ Google Sheet.");
+        if (!silent) showToast("Đã đồng bộ dữ liệu thực tế từ TỔNG THU CHI.");
       } catch (err) {
         setSyncStatus('CACHE · LOCAL', false);
         if (!silent) showToast("Đang dùng dữ liệu bộ nhớ đệm (chưa kết nối Sheet).", true);
